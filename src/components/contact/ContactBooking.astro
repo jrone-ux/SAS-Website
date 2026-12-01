@@ -1,0 +1,246 @@
+---
+/**
+ * Contact §2 "Book a call" + §3 "What to expect" (content/site-content.md).
+ * Left: heading, copy and the three things that happen on the call (numbered, Sora numerals in --gold-text).
+ * Right: Ryan's live GoHighLevel booking calendar ("Ryan - Strategy Call", the same calendar the current site uses),
+ * embedded with GHL's standard iframe + form_embed.js, which resizes the frame to fit the calendar.
+ * A plain link to the same calendar sits under it in case the frame is blocked.
+ *
+ * Loading: GHL's calendar downloads ~1 MB (about 100 files) inside its frame before it can show dates: ~2s on
+ * fast Wi-Fi, ~8s on a 4G phone (measured). None of that is ours to trim, so the wait is made to look intentional:
+ * a calendar-shaped placeholder shimmers in the frame, and the real calendar fades in when GHL reports it has drawn
+ * (its first "highlevel.setHeight" message). Without JS the frame simply paints over the placeholder.
+ */
+import SectionHeading from '../SectionHeading.astro';
+
+const calendarId = 'UXX5KO7KXvRxuV4JNEsl';
+const bookingUrl = `https://api.leadconnectorhq.com/widget/booking/${calendarId}`;
+
+const steps = [
+  'We learn your goals and where work is getting stuck.',
+  'We suggest the role, or roles, that fit.',
+  'You leave with a clear next step and a cost comparison for your business.',
+];
+---
+
+<section class="book section" aria-labelledby="book-title">
+  <div class="container book__grid">
+    <div class="book__intro">
+      <SectionHeading
+        id="book-title"
+        align="left"
+        title="Book a call with Ryan Angott"
+        lead="Pick a time that suits you. We’ll talk through your goals and where a Virtual Assistant can support them."
+      />
+
+      <div class="book__expect reveal" data-stagger="1">
+        <h3 class="book__expect-title">What happens on the call</h3>
+        <ol class="book__steps">
+          {steps.map((s, i) => (
+            <li class="book__step">
+              <span class="book__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <p>{s}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+
+    <div class="book__cal reveal" data-stagger="2">
+      <div class="panel">
+        <div class="panel__inner book__frame">
+          <div class="book__skeleton" aria-hidden="true">
+            <span class="sk sk--title"></span>
+            <span class="sk sk--box"></span>
+            <div class="sk-month"><span class="sk sk--dot"></span><span class="sk sk--label"></span><span class="sk sk--dot"></span></div>
+            <div class="sk-grid">
+              {Array.from({ length: 7 }, () => <span class="sk sk--wd"></span>)}
+              {Array.from({ length: 35 }, (_, i) => <span class:list={['sk', 'sk--day', { 'sk--dim': i % 7 === 0 || i % 7 === 6 }]}></span>)}
+            </div>
+            <p class="book__loading">Loading Ryan’s calendar…</p>
+          </div>
+          <iframe
+            src={bookingUrl}
+            id={`${calendarId}_contact`}
+            class="book__iframe"
+            title="Book a call with Ryan Angott"
+            loading="lazy"
+            scrolling="no"
+          ></iframe>
+        </div>
+      </div>
+      <p class="book__fallback">
+        Calendar not showing? <a class="book__fallback-link" href={bookingUrl} target="_blank" rel="noopener">Open it in a new tab<span class="visually-hidden"> (opens in a new tab)</span></a>
+      </p>
+    </div>
+  </div>
+</section>
+
+{/* GHL's embed helper: listens for the calendar's height messages and sizes the iframe to match. */}
+<script is:inline src="https://link.msgsndr.com/js/form_embed.js" async></script>
+
+<script>
+  // Fade the calendar in once GHL has drawn it (measured: its first setHeight message lands within ~50ms of the
+  // dates appearing, on fast and slow connections). Fallbacks if GHL ever stops sending it: 10s after the frame's
+  // load event, and 20s after the page starts.
+  const frame = document.querySelector<HTMLElement>('.book__frame');
+  const iframe = frame?.querySelector('iframe');
+  if (frame && iframe) {
+    const ready = () => frame.classList.add('is-ready');
+    addEventListener('message', function onMsg(e) {
+      if (e.origin !== 'https://api.leadconnectorhq.com') return;
+      if (Array.isArray(e.data) && e.data[0] === 'highlevel.setHeight') { ready(); removeEventListener('message', onMsg); }
+    });
+    iframe.addEventListener('load', () => setTimeout(ready, 10000), { once: true });
+    setTimeout(ready, 20000);
+  }
+</script>
+
+<style>
+  .book__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-10);
+    align-items: start;
+  }
+
+  /* ---------- What happens on the call ---------- */
+  .book__expect { margin-top: var(--space-9); }
+  .book__expect-title {
+    font: 600 var(--fs-h3)/1.3 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+  .book__steps {
+    position: relative;
+    display: grid;
+    gap: var(--space-6);
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Thin line joining the three numbers (DESIGN.md §16 "How it works"). */
+  .book__steps::before {
+    content: '';
+    position: absolute;
+    left: 21px;
+    top: 22px;
+    bottom: 22px;
+    width: 1px;
+    background: var(--white-12);
+  }
+  .book__step {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+  .book__num {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--white-16);
+    background: linear-gradient(180deg, var(--surface-2), var(--surface-1));
+    box-shadow: inset 0 1px 0 var(--white-14);
+    font: 600 15px/1 var(--font-display);
+    color: var(--gold-text);
+  }
+  .book__step p {
+    padding-top: 10px;
+    font: 400 var(--fs-body)/1.6 var(--font-body);
+    color: var(--text-body);
+  }
+
+  /* ---------- Calendar ---------- */
+  .book__frame {
+    position: relative;
+    min-height: 720px;
+    padding: var(--space-2);
+  }
+  /* ---------- Placeholder while GHL's calendar loads ---------- */
+  .book__skeleton {
+    position: absolute;
+    inset: var(--space-2);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    border-radius: calc(var(--radius-card) - 8px);
+    background: var(--white-02);
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+  /* One soft light sweeping across: a single transformed layer, cheap to animate. */
+  .book__skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 30%, var(--white-06) 50%, transparent 70%);
+    transform: translateX(-100%);
+    animation: book-sweep 1.6s var(--ease-out) infinite;
+  }
+  @keyframes book-sweep { to { transform: translateX(100%); } }
+  .sk { display: block; border-radius: 8px; background: var(--white-07); }
+  .sk--title { width: 46%; height: 24px; }
+  .sk--box { height: 76px; border-radius: 12px; background: transparent; border: 1px solid var(--white-10); }
+  .sk-month { display: flex; align-items: center; justify-content: center; gap: var(--space-6); }
+  .sk--dot { width: 32px; height: 32px; border-radius: 50%; }
+  .sk--label { width: 120px; height: 16px; }
+  .sk-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-4) var(--space-2); justify-items: center; }
+  .sk--wd { width: 26px; height: 10px; margin-bottom: var(--space-2); }
+  .sk--day { width: 32px; height: 32px; border-radius: 50%; }
+  .sk--dim { background: var(--white-03); }
+  .book__loading {
+    margin-top: var(--space-4);
+    text-align: center;
+    font: 500 var(--fs-small)/1 var(--font-body);
+    color: var(--text-muted);
+  }
+  .book__iframe {
+    position: relative;
+    transition: opacity var(--dur-base) var(--ease-out);
+    display: block;
+    width: 100%;
+    min-height: 704px;
+    border: 0;
+    overflow: hidden;
+    border-radius: calc(var(--radius-card) - 8px);
+  }
+  html.fx .book__frame:not(.is-ready) .book__iframe { opacity: 0; }
+  .book__frame.is-ready .book__skeleton { opacity: 0; }
+  .book__frame.is-ready .book__skeleton::after { animation: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .book__skeleton::after { animation: none; }
+  }
+
+  .book__fallback {
+    margin-top: var(--space-4);
+    text-align: center;
+    font: 400 var(--fs-small)/1.6 var(--font-body);
+    color: var(--text-muted);
+  }
+  .book__fallback-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--text-nav);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .2em;
+  }
+  .book__fallback-link:hover { color: var(--text-primary); }
+
+  /* Tablet and phone: copy first, calendar full width below. */
+  @media (max-width: 1023.98px) {
+    .book__grid { grid-template-columns: 1fr; gap: var(--space-9); }
+    .book__intro { max-width: 640px; }
+  }
+  @media (max-width: 479.98px) {
+    .book__frame { padding: var(--space-1); }
+    .book__cal .panel__inner { border-radius: calc(var(--radius-card) - 1px); }
+  }
+</style>

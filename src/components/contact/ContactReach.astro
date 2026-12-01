@@ -1,0 +1,383 @@
+---
+/**
+ * Contact §4 "Other ways to reach us" (content/site-content.md; form styles DESIGN.md §7.14).
+ * Left: email, phone and the "Remote support" line. Right: the short form.
+ *
+ * Sending: the site is static, so the form needs somewhere to send to. Until that exists, a valid form opens the
+ * visitor's email app with the message filled in, addressed to info@ (and the form's plain `action` does the
+ * same without JavaScript). Set `endpoint` to a form/webhook URL (e.g. a GoHighLevel inbound webhook) and the
+ * form posts there instead and shows a thank-you message.
+ */
+// TODO(confirm): where contact-form messages should go (GHL form, inbound webhook or inbox), then set `endpoint`.
+const endpoint = '';
+
+const email = 'info@strategic-assistant.com';
+const phoneDisplay = '248.654.8439';
+const phoneHref = 'tel:+12486548439';
+
+const roles = [
+  'Sales & Business Development',
+  'Executive Assistant',
+  'Marketing & Social Media',
+  'Customer Service',
+  'Bookkeeping',
+  'Not sure yet',
+];
+
+// Lucide outline icons (DESIGN.md §7.5).
+const icons = {
+  mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+};
+const chevron = '<path d="m6 9 6 6 6-6"/>';
+---
+
+<section class="reach section" aria-labelledby="reach-title">
+  <div class="container reach__grid">
+    <div class="reach__info">
+      <h2 id="reach-title" class="reach__title reveal">Prefer to write or call?</h2>
+
+      <ul class="reach__methods">
+        <li class="reach__method reveal" data-stagger="1">
+          <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={icons.mail} /></span>
+          <div>
+            <p class="reach__label">Email</p>
+            <a class="reach__value" href={`mailto:${email}`}>{email}</a>
+          </div>
+        </li>
+        <li class="reach__method reveal" data-stagger="2">
+          <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={icons.phone} /></span>
+          <div>
+            <p class="reach__label">Phone</p>
+            <a class="reach__value" href={phoneHref}>{phoneDisplay}</a>
+          </div>
+        </li>
+        {/* TODO(confirm): office hours and time zone (content: "Hours [CONFIRM]"). Add a third row here once known.
+            The booking calendar is set to America/Detroit. */}
+      </ul>
+
+      <p class="reach__line reveal" data-stagger="3">
+        <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.globe} />
+        Remote support from the Philippines, led from the US.
+      </p>
+    </div>
+
+    <div class="reach__form-wrap reveal" data-stagger="1">
+      <div class="panel">
+        <div class="panel__inner reach__panel">
+          <form
+            class="form"
+            action={`mailto:${email}`}
+            method="post"
+            enctype="text/plain"
+            novalidate
+            data-contact-form
+            data-endpoint={endpoint}
+            data-email={email}
+            aria-label="Send us a message"
+          >
+            <div class="form__row">
+              <div class="field">
+                <label class="field__label" for="cf-name">Name</label>
+                <input class="field__input" id="cf-name" name="name" type="text" autocomplete="name" required aria-describedby="cf-name-err" />
+                <p class="field__error" id="cf-name-err" data-error-for="cf-name"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="cf-email">Email</label>
+                <input class="field__input" id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="cf-email-err" />
+                <p class="field__error" id="cf-email-err" data-error-for="cf-email"></p>
+              </div>
+            </div>
+
+            <div class="form__row">
+              <div class="field">
+                <label class="field__label" for="cf-company">Company <span class="field__optional">(optional)</span></label>
+                <input class="field__input" id="cf-company" name="company" type="text" autocomplete="organization" />
+              </div>
+              <div class="field">
+                <label class="field__label" for="cf-role">Role you need</label>
+                <div class="field__select">
+                  <select class="field__input" id="cf-role" name="role">
+                    {roles.map((r) => <option value={r} selected={r === 'Not sure yet'}>{r}</option>)}
+                  </select>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" set:html={chevron} />
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="cf-message">Message</label>
+              <textarea class="field__input field__input--area" id="cf-message" name="message" rows="5" required aria-describedby="cf-message-err"></textarea>
+              <p class="field__error" id="cf-message-err" data-error-for="cf-message"></p>
+            </div>
+
+            {/* Spam trap: hidden from people and screen readers; bots that fill it are ignored. */}
+            <div class="form__trap" aria-hidden="true">
+              <label for="cf-website">Website</label>
+              <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="form__foot">
+              <button class="btn-primary form__submit" type="submit">Send message<span class="sheen" aria-hidden="true"></span></button>
+              {/* TODO(confirm): reply time ("We reply within one business day"). */}
+              <p class="form__note">We reply within one business day. <a href="/privacy">Privacy Policy</a></p>
+            </div>
+            <p class="form__status" role="status" aria-live="polite" data-form-status></p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('[data-form-status]')!;
+    const submit = form.querySelector<HTMLButtonElement>('.form__submit')!;
+    const field = (id: string) => form.querySelector<HTMLInputElement | HTMLTextAreaElement>(`#${id}`)!;
+    const rules: [string, (v: string) => string][] = [
+      ['cf-name', (v) => (v ? '' : 'Please enter your name.')],
+      ['cf-email', (v) => (!v ? 'Please enter your email address.' : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Please enter a valid email address, like name@company.com.')],
+      ['cf-message', (v) => (v ? '' : 'Please write a short message.')],
+    ];
+    let tried = false;
+
+    const check = (id: string, test: (v: string) => string) => {
+      const el = field(id);
+      const msg = test(el.value.trim());
+      el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      form.querySelector<HTMLElement>(`[data-error-for="${id}"]`)!.textContent = msg;
+      return !msg;
+    };
+    // After the first attempt, errors clear as soon as a field is fixed.
+    rules.forEach(([id, test]) => field(id).addEventListener('input', () => { if (tried) check(id, test); }));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      tried = true;
+      status.textContent = '';
+      const results = rules.map(([id, test]) => check(id, test));
+      const firstBad = rules.find((_, i) => !results[i]);
+      if (firstBad) { field(firstBad[0]).focus(); return; }
+
+      const data = new FormData(form);
+      if (String(data.get('website') ?? '')) return; // spam trap filled
+      data.delete('website');
+      const v = (k: string) => String(data.get(k) ?? '').trim();
+
+      const endpoint = form.dataset.endpoint;
+      if (endpoint) {
+        submit.disabled = true;
+        try {
+          const res = await fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+          if (!res.ok) throw new Error(String(res.status));
+          form.reset();
+          tried = false;
+          status.textContent = 'Thanks, your message is on its way. We reply within one business day.';
+        } catch {
+          status.textContent = `Sorry, your message didn’t send. Please email us at ${form.dataset.email}.`;
+        } finally {
+          submit.disabled = false;
+        }
+        return;
+      }
+
+      // No endpoint yet: hand the message to the visitor's email app, addressed to SAS.
+      const subject = `Website enquiry from ${v('name')}${v('company') ? `, ${v('company')}` : ''}`;
+      const body = [
+        `Name: ${v('name')}`,
+        `Email: ${v('email')}`,
+        `Company: ${v('company') || '-'}`,
+        `Role you need: ${v('role')}`,
+        '',
+        v('message'),
+      ].join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      status.textContent = `Your email app should open with your message ready to send. If it doesn’t, email us at ${form.dataset.email}.`;
+    });
+  }
+</script>
+
+<style>
+  .reach__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-10);
+    align-items: start;
+  }
+
+  /* ---------- Contact details ---------- */
+  .reach__title {
+    max-width: 14ch;
+    font: 600 var(--fs-h2)/1.1 var(--font-display);
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+  .reach__methods {
+    display: grid;
+    gap: var(--space-5);
+    margin-top: var(--space-9);
+  }
+  .reach__method {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .reach__label {
+    font: 500 var(--fs-small)/1.4 var(--font-body);
+    color: var(--text-muted);
+  }
+  .reach__value {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font: 500 var(--fs-lead)/1.3 var(--font-body);
+    color: var(--text-strong);
+    text-decoration: underline;
+    text-decoration-color: var(--white-28);
+    text-decoration-thickness: 1px;
+    text-underline-offset: .2em;
+    overflow-wrap: anywhere;
+    transition: color var(--dur-fast) var(--ease-out), text-decoration-color var(--dur-fast) var(--ease-out);
+  }
+  .reach__value:hover { color: var(--text-primary); text-decoration-color: var(--text-primary); }
+  .reach__line {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--white-10);
+    font: 400 var(--fs-body)/1.6 var(--font-body);
+    color: var(--text-body);
+  }
+  .reach__line svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: var(--text-nav);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ---------- Form (DESIGN.md §7.14) ---------- */
+  .reach__panel { padding: var(--space-8); }
+  .form { display: grid; gap: var(--space-5); }
+  .form__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-5);
+  }
+  .field { display: grid; gap: var(--space-2); align-content: start; }
+  .field__label {
+    font: 500 var(--fs-small)/1.4 var(--font-body);
+    color: var(--text-strong);
+  }
+  .field__optional { font-weight: 400; color: var(--text-muted); }
+  .field__input {
+    width: 100%;
+    min-height: 52px;
+    padding: 0 16px;
+    border-radius: 14px;
+    border: 1px solid var(--white-16);
+    background: var(--white-03);
+    color: var(--text-primary);
+    font: 400 var(--fs-body)/1.5 var(--font-body);
+    transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  }
+  .field__input:hover { border-color: var(--white-28); }
+  .field__input:focus { outline: none; }
+  .field__input:focus-visible,
+  .field__input:focus {
+    border-color: rgba(255,255,255,.6);
+    box-shadow: var(--focus-ring);
+  }
+  .field__input[aria-invalid='true'] { border-color: var(--text-error); }
+  .field__input--area {
+    min-height: 140px;
+    padding: 14px 16px;
+    resize: vertical;
+  }
+  .field__select { position: relative; }
+  .field__select select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 44px;
+    cursor: pointer;
+  }
+  .field__select option { background: var(--surface-2); color: var(--text-strong); }
+  .field__select svg {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    transform: translateY(-50%);
+    fill: none;
+    stroke: var(--text-nav);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .field__error {
+    font: 400 var(--fs-small)/1.4 var(--font-body);
+    color: var(--text-error);
+  }
+  .field__error:empty { display: none; }
+
+  .form__trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .form__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+    margin-top: var(--space-2);
+  }
+  .form__submit { border: 1px solid var(--gold-highlight); cursor: pointer; }
+  .form__submit:disabled { opacity: .6; cursor: progress; }
+  .form__note {
+    font: 400 var(--fs-small)/1.6 var(--font-body);
+    color: var(--text-muted);
+  }
+  .form__note a {
+    display: inline-block;
+    padding: 12px 0;
+    margin: -12px 0;
+    color: var(--text-nav);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .2em;
+  }
+  .form__note a:hover { color: var(--text-primary); }
+  .form__status {
+    font: 500 var(--fs-body)/1.6 var(--font-body);
+    color: var(--text-strong);
+  }
+  .form__status:empty { display: none; }
+
+  @media (max-width: 1023.98px) {
+    .reach__grid { grid-template-columns: 1fr; gap: var(--space-9); }
+    .reach__title { max-width: none; }
+  }
+  @media (max-width: 599.98px) {
+    .form__row { grid-template-columns: 1fr; }
+    .reach__panel { padding: var(--space-6); }
+  }
+  @media (max-width: 479.98px) {
+    .reach__panel { padding: var(--space-5); }
+    .form__submit { width: 100%; }
+  }
+</style>

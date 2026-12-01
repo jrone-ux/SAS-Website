@@ -5,6 +5,7 @@
 import { chromium } from 'playwright';
 
 const base = process.argv[2] ?? 'http://localhost:4321';
+const pagePath = process.env.QA_PATH ?? '/'; // page to test, e.g. QA_PATH=/contact
 const browser = await chromium.launch();
 let failures = 0;
 const fail = (msg) => { failures++; console.log('  FAIL ' + msg); };
@@ -49,7 +50,7 @@ for (const prof of profiles) {
   });
 
   const t0 = Date.now();
-  await page.goto(base + '/', { waitUntil: 'load' });
+  await page.goto(base + pagePath, { waitUntil: 'load' });
   const loadMs = Date.now() - t0;
   await page.waitForLoadState('networkidle');
   info(`load event after ${loadMs} ms (local server)`);

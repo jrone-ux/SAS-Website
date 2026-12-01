@@ -4,17 +4,25 @@
  * Bottom of most pages. H2 wrapped by the wide orbit ring, one line of copy, primary "Book a call" and the
  * secondary "Take the free assessment", over the floor glow. Atmosphere (§8): light beam from the top right,
  * particles and a radial glow — this and the hero are the only places DESIGN.md allows them.
- * Pages may pass their own `headline`; the buttons stay the same.
+ * Pages may pass their own `headline` and `copy`. `assessmentOnly` shows just "Take the free assessment" as the
+ * primary button (Contact page "Free assessment band", where the visitor is already on the booking page).
  */
 interface Props {
   headline?: string;
   /** The 2–4 word phrase inside the headline that gets the gold shimmer (must appear in `headline`). */
   shimmer?: string;
+  copy?: string;
+  assessmentOnly?: boolean;
 }
 const {
   headline = 'Ready to hand off the work that’s slowing you down?',
   shimmer = 'slowing you down?',
+  copy = 'Book a call. We’ll look at where your time goes and show you which role would take the most off your plate.',
+  assessmentOnly = false,
 } = Astro.props;
+const assessmentUrl = 'https://go.strategic-assistant.com/leadmagnet-page';
+// A short headline stays on one line on phones, so the ring must not be stretched to wrap three lines.
+const short = headline.length <= 28;
 
 const at = shimmer ? headline.lastIndexOf(shimmer) : -1;
 const [before, lit, after] = at >= 0
@@ -29,7 +37,7 @@ const particles: [number, number, number, number, number][] = [
 ];
 ---
 
-<section class="cta" aria-labelledby="cta-title" data-ambient>
+<section class:list={['cta', { 'cta--short': short }]} aria-labelledby="cta-title" data-ambient>
   <div class="cta__atmos" aria-hidden="true">
     <div class="cta__radial"></div>
     <div class="cta__beam">
@@ -56,14 +64,18 @@ const particles: [number, number, number, number, number][] = [
       </h2>
     </div>
 
-    <p class="cta__copy reveal">
-      Book a call. We’ll look at where your time goes and show you which role would take the most off your plate.
-    </p>
+    <p class="cta__copy reveal">{copy}</p>
 
     <div class="cta__buttons reveal">
       <span class="cta__floor" aria-hidden="true"></span>
-      <a class="btn-primary" href="/contact">Book a call<span class="sheen" aria-hidden="true"></span></a>
-      <a class="btn-ghost" href="https://go.strategic-assistant.com/leadmagnet-page">Take the free assessment<span aria-hidden="true">→</span><span class="sheen" aria-hidden="true"></span></a>
+      {assessmentOnly ? (
+        <a class="btn-primary" href={assessmentUrl}>Take the free assessment<span class="sheen" aria-hidden="true"></span></a>
+      ) : (
+        <Fragment>
+          <a class="btn-primary" href="/contact">Book a call<span class="sheen" aria-hidden="true"></span></a>
+          <a class="btn-ghost" href={assessmentUrl}>Take the free assessment<span aria-hidden="true">→</span><span class="sheen" aria-hidden="true"></span></a>
+        </Fragment>
+      )}
     </div>
   </div>
 </section>
@@ -220,6 +232,7 @@ const particles: [number, number, number, number, number][] = [
     /* The heading is three lines here, taller than the ring: stretch the ring vertically so it still wraps
        around the heading (the stroke keeps its thickness). */
     .cta__orbit { width: 150vw; max-width: none; transform: translate(-50%, -50%) rotate(-6deg) scaleY(2.1); }
+    .cta--short .cta__orbit { transform: translate(-50%, -50%) rotate(-6deg); }
     .cta__beam { right: -120px; }
     .cta__radial { width: 760px; height: 620px; }
   }

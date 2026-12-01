@@ -1,0 +1,187 @@
+---
+/**
+ * Inner-page hero, shared by every page except Home (DESIGN.md §4 "Hero", §7.9, §7.10, §8).
+ * Centred: overline (eyebrow) → H1 → lead → optional buttons (default slot), 72px below the nav.
+ * The H1 may carry one gold shimmer phrase (`shimmer`, must appear in `title`): the one shimmer for this viewport.
+ * Atmosphere (§8, hero only): radial glow, the light beam from the top right and ≤ 12 particles. All decorative,
+ * aria-hidden, pointer-events: none, paused off-screen and still under reduced motion.
+ */
+interface Props {
+  /** Small gold label above the H1, e.g. "Contact". */
+  overline?: string;
+  title: string;
+  /** 2–4 word phrase inside `title` that gets the gold shimmer. */
+  shimmer?: string;
+  lead?: string;
+}
+const { overline, title, shimmer, lead } = Astro.props;
+
+const at = shimmer ? title.lastIndexOf(shimmer) : -1;
+const [before, lit, after] = at >= 0 && shimmer
+  ? [title.slice(0, at), shimmer, title.slice(at + shimmer.length)]
+  : [title, '', ''];
+
+const hasActions = Astro.slots.has('default');
+
+// Particles: left %, top %, size px, twinkle duration s, delay s.
+const particles: [number, number, number, number, number][] = [
+  [5, 30, 2, 7, -1.2], [12, 70, 3, 9, -4.1], [21, 18, 2, 6, -2.6], [30, 82, 2, 8, -0.4],
+  [38, 10, 2, 7, -5.2], [61, 14, 3, 8, -3.0], [69, 76, 2, 6, -1.8], [78, 24, 2, 9, -6.3],
+  [86, 62, 3, 7, -2.2], [93, 16, 2, 8, -4.7], [97, 48, 2, 6, -0.9], [47, 88, 2, 9, -3.6],
+];
+---
+
+<section class="page-hero" aria-labelledby="page-title" data-ambient>
+  <div class="page-hero__atmos" aria-hidden="true">
+    <div class="page-hero__radial"></div>
+    <div class="page-hero__beam">
+      <div class="page-hero__beam-soft"></div>
+      <div class="page-hero__beam-core"></div>
+    </div>
+    {particles.map(([x, y, s, d, delay]) => (
+      <span
+        class="page-hero__particle"
+        style={`left:${x}%;top:${y}%;width:${s}px;height:${s}px;animation-duration:${d}s;animation-delay:${delay}s`}
+      ></span>
+    ))}
+  </div>
+
+  <div class="container page-hero__inner">
+    {overline && <p class="page-hero__overline reveal">{overline}</p>}
+    <h1 id="page-title" class="page-hero__title reveal" data-stagger="1">
+      {before}{lit && <span class="gold-text">{lit}</span>}{after}
+    </h1>
+    {lead && <p class="page-hero__lead reveal" data-stagger="2">{lead}</p>}
+    {hasActions && (
+      <div class="page-hero__actions reveal" data-stagger="3">
+        <slot />
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    position: relative;
+    isolation: isolate;
+    overflow-x: clip;
+    padding: 72px 0 var(--space-12);
+    text-align: center;
+  }
+
+  /* ---------- Atmosphere (§8) ---------- */
+  .page-hero__atmos {
+    position: absolute;
+    z-index: -1;
+    inset: -120px 0 0;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+    mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  }
+  .page-hero__radial {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    width: 1100px;
+    height: 760px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, var(--white-06), transparent);
+  }
+  .page-hero__beam {
+    position: absolute;
+    top: -160px;
+    right: 6%;
+    width: 260px;
+    height: 1100px;
+    transform: rotate(34deg);
+    transform-origin: top center;
+    animation: page-hero-beam 7s ease-in-out infinite alternate;
+  }
+  .page-hero__beam-soft,
+  .page-hero__beam-core {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .page-hero__beam-soft {
+    width: 260px;
+    background: linear-gradient(180deg, transparent 0%, var(--white-18) 40%, transparent 80%);
+    filter: blur(36px);
+  }
+  .page-hero__beam-core {
+    width: 34px;
+    background: linear-gradient(180deg, transparent 8%, rgba(255,255,255,.6) 24%, transparent 44%);
+    filter: blur(10px);
+  }
+  @keyframes page-hero-beam { from { opacity: .45; } to { opacity: 1; } }
+
+  .page-hero__particle {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--text-primary);
+    box-shadow: 0 0 6px 1px rgba(255,255,255,.75);
+    opacity: .15;
+    animation-name: page-hero-twinkle;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  @keyframes page-hero-twinkle {
+    0%, 100% { opacity: .15; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(-12px); }
+  }
+
+  /* ---------- Content ---------- */
+  .page-hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .page-hero__overline {
+    font: 500 13px/1.2 var(--font-display);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .page-hero__title {
+    max-width: 18ch;
+    margin-top: var(--space-5);
+    font: 600 clamp(2.4rem, 5.2vw, 4rem)/1.08 var(--font-display);
+    letter-spacing: -0.035em;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+  .page-hero__lead {
+    max-width: 600px;
+    margin-top: var(--space-6);
+    font: 400 var(--fs-lead)/1.6 var(--font-body);
+    color: var(--text-body);
+    text-wrap: pretty;
+  }
+  .page-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-top: var(--space-8);
+  }
+
+  @media (max-width: 1023.98px) {
+    .page-hero { padding: var(--space-10) 0 var(--space-11); }
+  }
+  @media (max-width: 767.98px) {
+    .page-hero { padding: var(--space-9) 0 var(--space-10); }
+    .page-hero__beam { right: -120px; }
+    .page-hero__radial { width: 760px; height: 600px; }
+  }
+  @media (max-width: 479.98px) {
+    .page-hero__actions { flex-direction: column; align-items: stretch; width: 100%; max-width: 360px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page-hero__beam, .page-hero__particle { animation: none; }
+    .page-hero__beam { opacity: .7; }
+  }
+</style>

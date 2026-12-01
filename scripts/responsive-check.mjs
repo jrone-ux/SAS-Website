@@ -6,6 +6,7 @@ import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
 
 const base = process.argv[2] ?? 'http://localhost:4321';
+const pagePath = process.env.QA_PATH ?? '/'; // page to test, e.g. QA_PATH=/contact
 const out = 'screenshots/responsive';
 await mkdir(out, { recursive: true });
 
@@ -47,7 +48,7 @@ for (const v of viewports.filter((v) => !only || v.name.includes(only))) {
     isMobile: !!v.mobile,
     hasTouch: !!v.mobile,
   });
-  await page.goto(base + '/', { waitUntil: 'networkidle' });
+  await page.goto(base + pagePath, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
 
   // Above-the-fold measurements before scrolling.

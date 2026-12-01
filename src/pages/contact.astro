@@ -1,0 +1,59 @@
+---
+/**
+ * Contact ( /contact ): content/site-content.md "Contact". Every "Book a call" button on the site lands here.
+ * Order: hero → book a call (calendar) + what to expect → other ways to reach us (details + form) → about Ryan →
+ * free assessment band.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import ContactBooking from '../components/contact/ContactBooking.astro';
+import ContactReach from '../components/contact/ContactReach.astro';
+import ContactRyan from '../components/contact/ContactRyan.astro';
+import CtaBand from '../components/CtaBand.astro';
+
+const site = 'https://strategic-assistant.com';
+const contactPage = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: 'Book a Call With SAS',
+  url: `${site}/contact`,
+  mainEntity: {
+    '@type': 'Organization',
+    name: 'Strategic Assistant Staffing',
+    url: site,
+    email: 'info@strategic-assistant.com',
+    telephone: '+1-248-654-8439',
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'sales',
+      email: 'info@strategic-assistant.com',
+      telephone: '+1-248-654-8439',
+      areaServed: 'US',
+      availableLanguage: 'English',
+    },
+  },
+};
+---
+
+<BaseLayout
+  title="Book a Call With SAS | Strategic Assistant Staffing"
+  description="Book a call with Ryan Angott, President of SAS, or reach us at info@strategic-assistant.com or 248.654.8439. We’ll show you where a Virtual Assistant fits."
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(contactPage)} />
+
+  <PageHero
+    overline="Contact"
+    title="Let’s talk about your business"
+    shimmer="your business"
+    lead="Whether you’re ready to grow your team or just exploring virtual staffing, we’re happy to help."
+  />
+  <ContactBooking />
+  <ContactReach />
+  <ContactRyan />
+  <CtaBand
+    headline="Not ready to talk yet?"
+    shimmer="talk yet?"
+    copy="Take the free assessment: Is your business structurally ready to scale?"
+    assessmentOnly
+  />
+</BaseLayout>
