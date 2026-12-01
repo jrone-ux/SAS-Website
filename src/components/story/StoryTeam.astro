@@ -1,0 +1,120 @@
+---
+/**
+ * Our Story §6 "Meet the team" (content/site-content.md heading and copy; people and titles from src/data/team.ts).
+ * Leadership: four larger tiles. The rest: a tighter grid (6 across on desktop, 3 on tablet, 2 on phones).
+ * Each tile: the studio cutout standing on a dark surface with a soft white light behind, then name and title.
+ * Without a photo, the tile shows the person's initials in the same frame.
+ * Alt text follows the content file: "Name, Title at Strategic Assistant Staffing".
+ */
+import { Image } from 'astro:assets';
+import SectionHeading from '../SectionHeading.astro';
+import { leadership, team, type Member } from '../../data/team';
+
+const initials = (name: string) => {
+  const parts = name.split(' ').filter((p) => p.length > 1);
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+};
+const groups: { people: Member[]; lead: boolean }[] = [
+  { people: leadership, lead: true },
+  { people: team, lead: false },
+];
+---
+
+<section class="team section" aria-labelledby="team-title">
+  <div class="container">
+    <SectionHeading
+      id="team-title"
+      overline="Our team"
+      title="Meet the people behind SAS."
+      lead="Recruiters, trainers, Account Managers and operations staff who make every placement work."
+    />
+
+    {groups.map(({ people, lead }) => (
+      <ul class:list={['team__grid', { 'team__grid--lead': lead }]} data-reveal-group>
+        {people.map((m, i) => (
+          <li class="team__member reveal" data-stagger={i % (lead ? 4 : 6)}>
+            <div class="team__frame">
+              {m.photo ? (
+                <Image
+                  src={m.photo}
+                  widths={lead ? [320, 480, 640] : [220, 330, 440]}
+                  sizes={lead ? '(max-width: 767.98px) 45vw, (max-width: 1023.98px) 30vw, 270px' : '(max-width: 767.98px) 45vw, (max-width: 1023.98px) 30vw, 175px'}
+                  alt={`${m.name}, ${m.title} at Strategic Assistant Staffing`}
+                  class="team__img"
+                  loading="lazy"
+                />
+              ) : (
+                <span class="team__initials" aria-hidden="true">{initials(m.name)}</span>
+              )}
+            </div>
+            <p class="team__name">{m.name}</p>
+            <p class="team__title">{m.title}</p>
+          </li>
+        ))}
+      </ul>
+    ))}
+  </div>
+</section>
+
+<style>
+  .team__grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-8) var(--space-5);
+    margin-top: var(--space-9);
+  }
+  .team__grid--lead { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-8) var(--space-6); margin-top: var(--space-10); }
+
+  .team__frame {
+    position: relative;
+    display: grid;
+    place-items: end center;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-media);
+    border: 1px solid var(--white-10);
+    overflow: hidden;
+    background:
+      radial-gradient(70% 55% at 50% 38%, var(--white-06), transparent 70%),
+      linear-gradient(180deg, var(--surface-2), var(--surface-1));
+  }
+  .team__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0%;
+    transition: transform 600ms var(--ease-out);
+  }
+  .team__member:hover .team__img { transform: scale(1.03); }
+  .team__initials {
+    align-self: center;
+    font: 600 clamp(1.5rem, 2.6vw, 2.25rem)/1 var(--font-display);
+    letter-spacing: .02em;
+    color: var(--text-muted);
+  }
+
+  .team__name {
+    margin-top: var(--space-4);
+    font: 600 var(--fs-body)/1.35 var(--font-display);
+    color: var(--text-primary);
+  }
+  .team__title {
+    margin-top: 2px;
+    font: 400 var(--fs-caption)/1.45 var(--font-body);
+    color: var(--text-muted);
+  }
+  .team__grid--lead .team__name { font-size: var(--fs-lead); }
+  .team__grid--lead .team__title { font-size: var(--fs-card); color: var(--text-nav); }
+
+  @media (max-width: 1023.98px) {
+    .team__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .team__grid--lead { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 767.98px) {
+    .team__grid, .team__grid--lead { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-7) var(--space-4); }
+    .team__name { font-size: var(--fs-card); }
+    .team__grid--lead .team__name { font-size: var(--fs-body); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .team__member:hover .team__img { transform: none; }
+  }
+</style>

@@ -16,6 +16,10 @@ interface Props {
   copy?: string;
   overline?: string;
   buttons?: 'both' | 'book' | 'assessment';
+  /** With `both`: a different ghost button in place of "Take the free assessment" (e.g. Our Story's "Join our team"). */
+  secondary?: { label: string; href: string };
+  /** Replaces the gold "Book a call" button (e.g. Careers' "Apply now"). */
+  primary?: { label: string; href: string };
 }
 const {
   headline = 'Ready to hand off the work that’s slowing you down?',
@@ -23,6 +27,8 @@ const {
   copy = 'Book a call. We’ll look at where your time goes and show you which role would take the most off your plate.',
   overline,
   buttons = 'both',
+  secondary,
+  primary,
 } = Astro.props;
 const assessmentUrl = 'https://go.strategic-assistant.com/leadmagnet-page';
 // A short headline stays on one line on phones, so the ring must not be stretched to wrap three lines.
@@ -70,7 +76,7 @@ const particles: [number, number, number, number, number][] = [
       </h2>
     </div>
 
-    <p class="cta__copy reveal">{copy}</p>
+    {copy && <p class="cta__copy reveal">{copy}</p>}
 
     <div class="cta__buttons reveal">
       <span class="cta__floor" aria-hidden="true"></span>
@@ -78,10 +84,10 @@ const particles: [number, number, number, number, number][] = [
         <a class="btn-primary" href={assessmentUrl}>Take the free assessment<span class="sheen" aria-hidden="true"></span></a>
       )}
       {buttons !== 'assessment' && (
-        <a class="btn-primary" href="/contact">Book a call<span class="sheen" aria-hidden="true"></span></a>
+        <a class="btn-primary" href={primary?.href ?? '/contact'}>{primary?.label ?? 'Book a call'}<span class="sheen" aria-hidden="true"></span></a>
       )}
       {buttons === 'both' && (
-        <a class="btn-ghost" href={assessmentUrl}>Take the free assessment<span aria-hidden="true">→</span><span class="sheen" aria-hidden="true"></span></a>
+        <a class="btn-ghost" href={secondary?.href ?? assessmentUrl}>{secondary?.label ?? 'Take the free assessment'}<span aria-hidden="true">→</span><span class="sheen" aria-hidden="true"></span></a>
       )}
     </div>
   </div>

@@ -1,0 +1,118 @@
+---
+/**
+ * Careers §5 "How hiring works" (content/site-content.md): five numbered steps joined by a thin line, in a row on
+ * desktop and a vertical timeline below 1024px (the same pattern as the home page's How it works, without the
+ * scroll-driven light), then the Apply now button.
+ * TODO(confirm): the hiring steps and their order.
+ */
+import SectionHeading from '../SectionHeading.astro';
+
+interface Props { applyUrl: string }
+const { applyUrl } = Astro.props;
+
+// Wording exactly as in the content file: steps 1–4 are one line each; step 5 has a title and a line.
+const steps: { title: string; text?: string }[] = [
+  { title: 'Apply online.' },
+  { title: 'Interviews with our recruitment team.' },
+  { title: 'Skills tests for your role.' },
+  { title: 'A culture review.' },
+  { title: 'Your first day', text: 'An online orientation with our HR and Admin teams to welcome you, complete your paperwork and introduce our systems.' },
+];
+---
+
+<section class="hire section" aria-labelledby="hire-title">
+  <div class="container">
+    <SectionHeading id="hire-title" title="How hiring works" />
+    <ol class="hire__steps">
+      {steps.map((s, i) => (
+        <li class="hire__step reveal" data-stagger={i}>
+          <span class="hire__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="hire__title"><span class="visually-hidden">Step {i + 1}: </span>{s.title}</h3>
+          {s.text && <p class="hire__text">{s.text}</p>}
+        </li>
+      ))}
+    </ol>
+    <div class="hire__foot reveal">
+      <a class="btn-ghost" href={applyUrl}>Apply now<span aria-hidden="true">→</span><span class="sheen" aria-hidden="true"></span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hire__steps {
+    --node: 56px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin: var(--space-10) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .hire__step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 var(--space-3);
+    text-align: center;
+  }
+  .hire__step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--node) / 2);
+    left: calc(50% + var(--node) / 2 + 10px);
+    width: calc(100% - var(--node) - 20px);
+    height: 1px;
+    background: var(--white-16);
+  }
+  .hire__num {
+    display: grid;
+    place-items: center;
+    width: var(--node);
+    height: var(--node);
+    border-radius: 50%;
+    border: 1px solid var(--white-35);
+    background: linear-gradient(180deg, var(--surface-3), var(--surface-1));
+    box-shadow: inset 0 1px 0 var(--white-14), var(--glow-1);
+    font: 600 16px/1 var(--font-display);
+    color: var(--gold-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .hire__title {
+    margin-top: var(--space-5);
+    font: 600 var(--fs-h3)/1.3 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+  .hire__text {
+    max-width: 26ch;
+    margin-top: var(--space-2);
+    font: 400 var(--fs-card)/1.6 var(--font-body);
+    color: var(--text-body);
+  }
+  .hire__foot { display: flex; justify-content: center; margin-top: var(--space-10); }
+
+  @media (max-width: 1023.98px) {
+    .hire__steps { --node: 48px; grid-template-columns: 1fr; max-width: 560px; margin-inline: auto; margin-top: var(--space-9); }
+    .hire__step {
+      display: grid;
+      grid-template-columns: var(--node) 1fr;
+      column-gap: var(--space-5);
+      align-items: start;
+      padding: 0 0 var(--space-7);
+      text-align: left;
+    }
+    .hire__step:last-child { padding-bottom: 0; }
+    .hire__num { grid-row: 1 / span 2; font-size: 15px; }
+    .hire__title { margin-top: 10px; }
+    .hire__text { max-width: none; }
+    .hire__step:not(:last-child)::before {
+      top: calc(var(--node) + 8px);
+      left: calc(var(--node) / 2);
+      width: 1px;
+      height: calc(100% - var(--node) - 16px);
+    }
+  }
+  @media (max-width: 479.98px) {
+    .hire__foot .btn-ghost { width: 100%; max-width: 360px; }
+  }
+</style>

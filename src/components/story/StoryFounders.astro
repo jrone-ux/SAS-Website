@@ -1,0 +1,90 @@
+---
+/**
+ * Our Story hero media (content/site-content.md §1 "Image: Regine and Ryan"): their 2026 portraits from SAS's
+ * team folder (SAS asked for 2026 photos), as two framed photos side by side, the second set lower, each with a
+ * small name caption. The first is the Largest Contentful Paint element: eager, fetchpriority high, no entrance
+ * animation (DESIGN.md §7.7). Alt: "Regine Regencia and Ryan Angott, founders of Strategic Assistant Staffing",
+ * split per photo.
+ */
+import { Picture } from 'astro:assets';
+import regine from '../../assets/story/regine-2026.jpg';
+import ryan from '../../assets/story/ryan-2026.jpg';
+
+const people = [
+  { src: regine, alt: 'Regine Regencia, co-founder and CEO of Strategic Assistant Staffing', name: 'Regine Regencia', role: 'CEO' },
+  { src: ryan, alt: 'Ryan Angott, co-founder and President of Strategic Assistant Staffing', name: 'Ryan Angott', role: 'President' },
+];
+---
+
+<div class="founders">
+  {people.map((p, i) => (
+    <figure class:list={['founders__photo', { 'founders__photo--low': i === 1 }]}>
+      <Picture
+        src={p.src}
+        formats={['avif', 'webp']}
+        widths={[320, 480, 640, 960]}
+        sizes="(max-width: 767.98px) 44vw, (max-width: 1023.98px) 230px, 250px"
+        alt={p.alt}
+        class="founders__img"
+        loading="eager"
+        fetchpriority={i === 0 ? 'high' : 'auto'}
+      />
+      <figcaption class="founders__cap"><span class="founders__name">{p.name}</span><span class="founders__role">{p.role}</span></figcaption>
+    </figure>
+  ))}
+</div>
+
+<style>
+  .founders {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+    max-width: 520px;
+    margin: 0 0 0 auto;
+    padding-bottom: var(--space-9);
+  }
+  .founders::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 45%;
+    width: 130%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, var(--white-06), transparent);
+    pointer-events: none;
+  }
+  .founders__photo {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-media);
+    border: 1px solid var(--white-10);
+    overflow: hidden;
+    box-shadow: 0 30px 70px -30px rgba(255,255,255,.14);
+  }
+  .founders__photo--low { transform: translateY(var(--space-9)); }
+  .founders__img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; }
+  .founders__cap {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--space-10) var(--space-5) var(--space-5);
+    background: linear-gradient(to top, rgba(7,7,7,.9), transparent);
+  }
+  .founders__name { font: 600 var(--fs-body)/1.3 var(--font-display); color: var(--text-primary); }
+  .founders__role { font: 400 var(--fs-caption)/1.4 var(--font-body); color: var(--text-nav); }
+
+  @media (max-width: 1023.98px) {
+    .founders { margin-inline: 0; max-width: 480px; }
+  }
+  @media (max-width: 479.98px) {
+    .founders { gap: var(--space-3); }
+    .founders__photo--low { transform: translateY(var(--space-7)); }
+    .founders__cap { padding: var(--space-8) var(--space-3) var(--space-3); }
+    .founders__name { font-size: var(--fs-card); }
+  }
+</style>

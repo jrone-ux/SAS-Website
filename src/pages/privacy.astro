@@ -1,0 +1,66 @@
+---
+/**
+ * Privacy Policy ( /privacy, new page ), content/site-content.md: plain layout and the eight sections the content
+ * file lists "for counsel to write".
+ * TODO(confirm): COUNSEL MUST WRITE OR REVIEW THIS WORDING BEFORE LAUNCH. It is a plain-language draft built only
+ * from facts in the content file and this site (bookings through SAS's GoHighLevel calendar, the contact form,
+ * job applications on go.strategic-assistant.com, cookies and analytics through Google Tag Manager, YouTube videos
+ * that load only when played). It sets no retention periods or legal bases of its own.
+ * TODO(confirm): the effective date (shown under the H1 once supplied), the legal entity name and a postal address.
+ * TODO(confirm): Google Tag Manager is not installed on the new site yet; keep section 2 in step with what is.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LegalPage from '../components/LegalPage.astro';
+
+const sections = [
+  { id: 'who', heading: 'Who we are' },
+  { id: 'collect', heading: 'What we collect' },
+  { id: 'use', heading: 'How we use it' },
+  { id: 'share', heading: 'Who we share it with' },
+  { id: 'keep', heading: 'How long we keep it' },
+  { id: 'rights', heading: 'Your choices and rights' },
+  { id: 'protect', heading: 'How we protect it' },
+  { id: 'changes', heading: 'Changes to this policy' },
+];
+---
+
+<BaseLayout
+  title="Privacy Policy | Strategic Assistant Staffing"
+  description="How Strategic Assistant Staffing collects, uses and protects personal information from this website, call bookings and job applications."
+>
+  <LegalPage
+    title="Privacy Policy"
+    intro="This policy explains what personal information Strategic Assistant Staffing (“SAS,” “we,” “us”) collects through strategic-assistant.com, our call bookings and our job applications, how we use it, and the choices you have."
+    sections={sections}
+  >
+    <h2 id="who">Who we are and how to contact us</h2>
+    <p>Strategic Assistant Staffing recruits, trains and manages Virtual Assistants for businesses. For any question about this policy or your information, email <a href="mailto:info@strategic-assistant.com">info@strategic-assistant.com</a> or call <a href="tel:+12486548439">248.654.8439</a>.</p>
+
+    <h2 id="collect">What we collect</h2>
+    <ul>
+      <li><strong>Call bookings:</strong> when you book a call, the details you enter in our booking calendar, such as your name, email, phone number and the time you choose.</li>
+      <li><strong>The contact form:</strong> your name, email, company, the role you’re interested in and your message.</li>
+      <li><strong>Job applications:</strong> the information you submit through our application form, such as your contact details and work experience.</li>
+      <li><strong>Cookies and analytics:</strong> information about how you use the site, collected through cookies and similar tools managed with Google Tag Manager.</li>
+      <li><strong>Videos:</strong> our videos play from YouTube, which loads only when you press play.</li>
+    </ul>
+
+    <h2 id="use">How we use it</h2>
+    <p>We use your information to arrange and hold the calls you book, to reply to your messages, to consider your job application, to provide and manage our services, and to understand how the site is used so we can improve it.</p>
+
+    <h2 id="share">Who we share it with</h2>
+    <p>We share information only with the providers that help us run these services, such as our booking and customer relationship management (CRM) platform and our analytics provider, and only so they can do that work for us. We don’t sell your personal information.</p>
+
+    <h2 id="keep">How long we keep it</h2>
+    <p>We keep personal information only for as long as we need it for the purposes above, or as long as the law requires.</p>
+
+    <h2 id="rights">Your choices and rights</h2>
+    <p>You can ask us what information we hold about you, and ask us to correct or delete it, by emailing <a href="mailto:info@strategic-assistant.com">info@strategic-assistant.com</a>. You can block or delete cookies in your browser settings to opt out of analytics cookies; the site still works without them.</p>
+
+    <h2 id="protect">How we protect it</h2>
+    <p>We use reasonable technical and organisational measures to protect personal information, and limit access to the people and providers who need it.</p>
+
+    <h2 id="changes">Changes to this policy</h2>
+    <p>We may update this policy from time to time. The latest version is always on this page.</p>
+  </LegalPage>
+</BaseLayout>

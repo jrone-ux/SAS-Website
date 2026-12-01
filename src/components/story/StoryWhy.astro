@@ -1,0 +1,58 @@
+---
+/**
+ * Our Story §5 "Why we built SAS" (content/site-content.md): centred heading, then the three pillars as columns
+ * with a top rule (no cards).
+ * TODO(confirm): the basis for "Pay in the top 20% of the industry".
+ */
+import SectionHeading from '../SectionHeading.astro';
+
+const pillars = [
+  { title: 'Values-driven leadership', text: 'Integrity, accountability and long-term thinking guide every decision we make.' },
+  { title: 'Care for Virtual Assistants', text: 'Pay in the top 20% of the industry, mentorship, and a clear path to grow.' },
+  { title: 'Care for clients', text: 'Hands-on support, strong retention and disciplined day-to-day operations.' },
+];
+---
+
+<section class="why section" aria-labelledby="why-title">
+  <div class="container">
+    <SectionHeading id="why-title" overline="The why behind SAS" title="When you take care of people, performance follows." />
+    <ul class="why__pillars">
+      {pillars.map((p, i) => (
+        <li class="why__pillar reveal" data-stagger={i}>
+          <span class="why__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="why__name">{p.title}</h3>
+          <p class="why__text">{p.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .why__pillars {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-8);
+    margin-top: var(--space-10);
+  }
+  .why__pillar { padding-top: var(--space-5); border-top: 1px solid var(--white-16); }
+  .why__num {
+    font: 600 var(--fs-body)/1 var(--font-display);
+    color: var(--gold-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .why__name {
+    margin-top: var(--space-4);
+    font: 600 var(--fs-h3)/1.3 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+  .why__text {
+    margin-top: var(--space-3);
+    font: 400 var(--fs-body)/1.65 var(--font-body);
+    color: var(--text-body);
+  }
+  @media (max-width: 767.98px) {
+    .why__pillars { grid-template-columns: 1fr; gap: var(--space-6); margin-top: var(--space-9); }
+  }
+</style>

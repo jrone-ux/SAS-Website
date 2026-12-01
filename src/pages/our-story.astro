@@ -1,0 +1,57 @@
+---
+/**
+ * Our Story ( /our-story ), content/site-content.md "Our Story".
+ * Order: hero with Regine and Ryan → their two journeys side by side → why we built SAS → meet the team → life at
+ * SAS (photos + the year-end video) → closing call to action.
+ * No proof bar (SAS: only where needed). The team list and titles come from SAS (src/data/team.ts).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import StoryFounders from '../components/story/StoryFounders.astro';
+import StoryJourneys from '../components/story/StoryJourneys.astro';
+import StoryWhy from '../components/story/StoryWhy.astro';
+import StoryTeam from '../components/story/StoryTeam.astro';
+import StoryLife from '../components/story/StoryLife.astro';
+import VideoPlayer from '../components/VideoPlayer.astro';
+import CtaBand from '../components/CtaBand.astro';
+
+const site = 'https://strategic-assistant.com';
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+    { '@type': 'ListItem', position: 2, name: 'Our Story', item: `${site}/our-story` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Our Story: From Virtual Assistant to CEO | SAS"
+  description="SAS was founded by Regine Regencia, a Virtual Assistant turned CEO, and Ryan Angott, the business owner who hired her. Meet the team behind SAS."
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(breadcrumbs)} />
+
+  <PageHero
+    overline="Our story"
+    title="From Virtual Assistant to CEO. From client to co-founder."
+    shimmer="From client to co-founder."
+    lead="SAS was built from both sides of the work: by a Virtual Assistant who became a CEO, and by the business owner who hired her. We exist to raise the standard for businesses and for the Virtual Assistants who support them."
+  >
+    <a class="btn-primary" href="/contact">Book a call<span class="sheen" aria-hidden="true"></span></a>
+    <StoryFounders slot="media" />
+  </PageHero>
+
+  <StoryJourneys />
+  <StoryWhy />
+  <StoryTeam />
+  <StoryLife />
+
+  <CtaBand
+    headline="Build with a team that cares."
+    shimmer="a team that cares."
+    copy="Whether you’re hiring your first Virtual Assistant or your tenth, you’ll work with people who’ve been on both sides."
+    secondary={{ label: 'Join our team', href: '/careers' }}
+  />
+  <VideoPlayer />
+</BaseLayout>

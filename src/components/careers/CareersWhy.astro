@@ -1,0 +1,101 @@
+---
+/**
+ * Careers §2 "Why join SAS" + §3 "Pay and development" (content/site-content.md), merged into one section.
+ * Left: the heading and the four reasons as numbered divider rows (no cards). Right: "Paid well. Trained well."
+ * as this section's one featured card (DESIGN.md §5.3).
+ * TODO(confirm): whether to say "top 20% of industry pay" in the pay card (left out until confirmed).
+ */
+import SectionHeading from '../SectionHeading.astro';
+import { icons } from '../../data/icons';
+
+const reasons = [
+  { title: 'Growth', text: 'Training, mentorship and real experience with US businesses.' },
+  { title: 'Stability', text: 'Consistent, long-term remote work with international clients.' },
+  { title: 'Support', text: 'Daily communication with your team, and an Account Manager who helps you succeed.' },
+  { title: 'Purpose', text: 'Meaningful work that helps businesses grow.' },
+];
+---
+
+<section class="join section" aria-labelledby="join-title">
+  <div class="container join__grid">
+    <div>
+      <SectionHeading id="join-title" align="left" overline="Why join us" title="A career, not just a job." />
+      <ol class="join__list">
+        {reasons.map((r, i) => (
+          <li class="join__item reveal" data-stagger={i % 2}>
+            <span class="join__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3 class="join__name">{r.title}</h3>
+              <p class="join__text">{r.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="join__pay panel panel--featured reveal" data-stagger="1">
+      <div class="panel__inner join__pay-inner">
+        <span class="icon-tile icon-tile--featured" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={icons.trending} /></span>
+        <h3 class="join__pay-title">Paid well. Trained well.</h3>
+        <p class="join__pay-copy">We pay above market, because people who are valued stay longer and do their best work. Every Virtual Assistant gets structured onboarding, ongoing training, AI upskilling and regular performance reviews.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .join__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-12);
+    align-items: center;
+  }
+  .join__list { margin: var(--space-8) 0 0; padding: 0; list-style: none; }
+  .join__item {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: var(--space-4);
+    padding: var(--space-6) 0;
+    border-top: 1px solid var(--white-10);
+  }
+  .join__item:last-child { border-bottom: 1px solid var(--white-10); }
+  .join__num {
+    font: 600 1.75rem/1 var(--font-display);
+    letter-spacing: -0.02em;
+    color: var(--gold-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .join__name {
+    font: 600 var(--fs-h3)/1.3 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+  .join__text {
+    margin-top: var(--space-1);
+    font: 400 var(--fs-body)/1.6 var(--font-body);
+    color: var(--text-body);
+  }
+
+  .join__pay-inner { padding: var(--space-9) var(--space-8); }
+  .join__pay-title {
+    margin-top: var(--space-6);
+    font: 600 clamp(1.5rem, 2.4vw, 2rem)/1.2 var(--font-display);
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+  .join__pay-copy {
+    margin-top: var(--space-4);
+    font: 400 var(--fs-body)/1.65 var(--font-body);
+    color: var(--text-featured);
+  }
+
+  @media (max-width: 1023.98px) {
+    .join__grid { grid-template-columns: 1fr; gap: var(--space-9); }
+    .join__pay { max-width: 640px; }
+  }
+  @media (max-width: 767.98px) {
+    .join__item { grid-template-columns: 44px minmax(0, 1fr); padding: var(--space-5) 0; }
+    .join__num { font-size: 1.5rem; }
+    .join__pay-inner { padding: var(--space-7) var(--space-6); }
+  }
+</style>

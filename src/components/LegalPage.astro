@@ -1,0 +1,120 @@
+---
+/**
+ * Plain layout for the legal pages (content/site-content.md "Terms & Conditions and Privacy Policy": H1, an
+ * effective date, then the sections). No atmosphere, no gold beyond the overline: a quiet, readable page.
+ * Desktop: a sticky list of the sections on the left (in-page links), the text on the right at ≤ 68ch.
+ * Phones: the list sits above the text.
+ */
+interface Props {
+  title: string;
+  intro?: string;
+  /** Shown under the H1 when SAS confirms it. */
+  effective?: string;
+  sections: { id: string; heading: string }[];
+}
+const { title, intro, effective, sections } = Astro.props;
+---
+
+<section class="legal" aria-labelledby="legal-title">
+  <div class="container">
+    <header class="legal__head">
+      <p class="legal__overline">Legal</p>
+      <h1 id="legal-title" class="legal__title">{title}</h1>
+      {effective && <p class="legal__date">Effective {effective}</p>}
+      {intro && <p class="legal__intro">{intro}</p>}
+    </header>
+
+    <div class="legal__grid">
+      <nav class="legal__toc" aria-label="On this page">
+        <p class="legal__toc-title">On this page</p>
+        <ol>
+          {sections.map((s) => <li><a href={`#${s.id}`}>{s.heading}</a></li>)}
+        </ol>
+      </nav>
+      <div class="legal__body">
+        <slot />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .legal { padding: 72px 0 var(--space-13); }
+  .legal__head { max-width: 760px; }
+  .legal__overline {
+    font: 500 13px/1.2 var(--font-display);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .legal__title {
+    margin-top: var(--space-4);
+    font: 600 clamp(2.25rem, 4.6vw, 3.5rem)/1.08 var(--font-display);
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+  }
+  .legal__date { margin-top: var(--space-4); font: 400 var(--fs-card)/1.5 var(--font-body); color: var(--text-muted); }
+  .legal__intro {
+    max-width: 62ch;
+    margin-top: var(--space-6);
+    font: 400 var(--fs-lead)/1.6 var(--font-body);
+    color: var(--text-body);
+  }
+
+  .legal__grid {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: var(--space-12);
+    margin-top: var(--space-10);
+    padding-top: var(--space-9);
+    border-top: 1px solid var(--white-10);
+    align-items: start;
+  }
+  .legal__toc { position: sticky; top: 120px; }
+  .legal__toc-title {
+    font: 500 13px/1.2 var(--font-display);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .legal__toc ol { margin: var(--space-4) 0 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+  .legal__toc a {
+    display: block;
+    padding: 6px 0;
+    font: 400 var(--fs-small)/1.4 var(--font-body);
+    color: var(--text-nav);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .legal__toc a:hover { color: var(--text-primary); }
+
+  .legal__body { max-width: 68ch; }
+  .legal__body :global(h2) {
+    scroll-margin-top: 110px;
+    margin-top: var(--space-9);
+    font: 600 var(--fs-h3)/1.3 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+  .legal__body :global(h2:first-child) { margin-top: 0; }
+  .legal__body :global(p),
+  .legal__body :global(li) {
+    font: 400 var(--fs-body)/1.7 var(--font-body);
+    color: var(--text-body);
+  }
+  .legal__body :global(p) { margin-top: var(--space-4); }
+  .legal__body :global(ul) { margin: var(--space-4) 0 0; padding-left: 1.25em; list-style: disc; display: grid; gap: var(--space-2); }
+  .legal__body :global(a) { color: var(--text-primary); text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+
+  @media (max-width: 1023.98px) {
+    .legal { padding: var(--space-10) 0 var(--space-11); }
+    .legal__grid { grid-template-columns: 1fr; gap: var(--space-8); }
+    .legal__toc { position: static; }
+    .legal__toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-6); }
+  }
+  @media (max-width: 767.98px) {
+    .legal { padding: var(--space-9) 0 var(--space-10); }
+    .legal__toc ol { grid-template-columns: 1fr; }
+    .legal__toc a { padding: 10px 0; }
+  }
+</style>

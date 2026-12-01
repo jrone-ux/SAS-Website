@@ -1,0 +1,60 @@
+---
+/**
+ * Careers ( /careers ), content/site-content.md "Careers".
+ * Order: hero (2026 team photo) → why join + pay → how hiring works → leadership and team videos → life at SAS →
+ * closing call to action ("Apply now").
+ * "Apply now" goes to SAS's application form on go.strategic-assistant.com (the link on the current careers page);
+ * funnel pages there keep their URLs.
+ * Left out until SAS supplies them: §4 "Open roles" (the content file asks where openings come from; the current
+ * careers page lists none) and the written team quotes (§8).
+ * TODO(confirm): where open roles come from (Indeed, Teamtailor or the go.strategic-assistant.com form).
+ * No proof bar (SAS: only where needed).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import RolePortrait from '../components/role/RolePortrait.astro';
+import CareersWhy from '../components/careers/CareersWhy.astro';
+import CareersHiring from '../components/careers/CareersHiring.astro';
+import CareersVoices from '../components/careers/CareersVoices.astro';
+import CareersLife from '../components/careers/CareersLife.astro';
+import VideoPlayer from '../components/VideoPlayer.astro';
+import CtaBand from '../components/CtaBand.astro';
+import heroPhoto from '../assets/careers/hero-team-fun.jpg';
+
+const applyUrl = 'https://go.strategic-assistant.com/va-recruitment';
+const site = 'https://strategic-assistant.com';
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+    { '@type': 'ListItem', position: 2, name: 'Careers', item: `${site}/careers` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Careers at SAS: Remote Virtual Assistant Jobs"
+  description="Build a long-term remote career with US clients. SAS offers training, mentorship, above-market pay and an Account Manager behind every Virtual Assistant."
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(breadcrumbs)} />
+
+  <PageHero
+    overline="Careers"
+    title="Build a career that grows with you"
+    shimmer="grows with you"
+    lead="Work with international clients, get real training and mentorship, and grow with a team that invests in you for the long term."
+  >
+    <a class="btn-primary" href={applyUrl}>Apply now<span class="sheen" aria-hidden="true"></span></a>
+    {/* TODO(confirm): consent for the two team members pictured (2026-11-20 shoot, _MG_4034). */}
+    <RolePortrait slot="media" photo={heroPhoto} alt="Two SAS team members in the office, one in an SAS polo, smiling and posing together" position="50% 30%" />
+  </PageHero>
+
+  <CareersWhy />
+  <CareersHiring applyUrl={applyUrl} />
+  <CareersVoices />
+  <CareersLife />
+
+  <CtaBand headline="Ready to grow with SAS?" shimmer="grow with SAS?" copy="" buttons="book" primary={{ label: 'Apply now', href: applyUrl }} />
+  <VideoPlayer />
+</BaseLayout>

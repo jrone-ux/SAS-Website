@@ -1,0 +1,92 @@
+---
+/**
+ * Our Story §3 "Regine's journey" and §4 "Ryan's journey" (content/site-content.md), side by side: two paths that
+ * meet in SAS. Each column: the large index numeral, the label, the name and title, the copy. A thin vertical rule
+ * between them on desktop; stacked below 1024px. Both founders are pictured in the hero just above.
+ * "Watch Regine's story" plays SAS's YouTube video okXEpkixoa8 ("From BPO to CEO: Regine's Journey to Purpose and
+ * Empowerment", the leadership message on the current careers page) in the on-page player.
+ * TODO(confirm): that this is the right video for Regine's story, and a video link for "Watch Ryan's story" (left
+ * out until supplied).
+ */
+const journeys: { label: string; name: string; copy: string; video?: { id: string; label: string } }[] = [
+  {
+    label: 'From Virtual Assistant to CEO',
+    name: 'Regine Regencia, CEO',
+    video: { id: 'okXEpkixoa8', label: 'Watch Regine’s story' },
+    copy: 'Regine started her career as a Virtual Assistant, working directly with clients every day. She saw the same problems again and again: little support, burnout, and a gap between business owners and the people doing their work. She built SAS on a different belief: a Virtual Assistant’s growth matters as much as a client’s results.',
+  },
+  {
+    label: 'From client to partner',
+    name: 'Ryan Angott, President',
+    copy: 'Ryan is a serial entrepreneur who has founded four companies and raised more than $1M in funding. He hired Regine as a client, scaled his business with her support, and saw what a structured, well-supported Virtual Assistant can do. That partnership became SAS: a boutique staffing firm built around the owner’s point of view.',
+  },
+];
+---
+
+<section class="paths section" aria-label="The founders’ stories">
+  <div class="container paths__grid">
+    {journeys.map((j, i) => (
+      <article class="path reveal" data-stagger={i} aria-labelledby={`path-${i}`}>
+        <p class="path__label"><span class="path__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{j.label}</p>
+        <h2 id={`path-${i}`} class="path__name">{j.name}</h2>
+        <p class="path__copy">{j.copy}</p>
+        {j.video && (
+          <a class="btn-ghost path__video" href={`https://www.youtube.com/watch?v=${j.video.id}`} data-video={j.video.id}
+            aria-label={`Play video: ${j.video.label.replace('Watch ', '')}`}>
+            <svg class="path__play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>{j.video.label}<span class="sheen" aria-hidden="true"></span>
+          </a>
+        )}
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .paths__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    border-top: 1px solid var(--white-10);
+  }
+  .path { padding: var(--space-10) var(--space-10) 0 0; }
+  .path + .path { padding: var(--space-10) 0 0 var(--space-10); border-left: 1px solid var(--white-10); }
+
+  .path__label {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    font: 500 13px/1.2 var(--font-display);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-nav);
+  }
+  .path__num {
+    font: 600 2.5rem/1 var(--font-display);
+    letter-spacing: -0.03em;
+    color: var(--gold-text);
+  }
+  .path__name {
+    margin-top: var(--space-6);
+    font: 600 clamp(1.75rem, 3vw, 2.5rem)/1.15 var(--font-display);
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+  }
+  .path__copy {
+    max-width: 52ch;
+    margin-top: var(--space-5);
+    font: 400 var(--fs-lead)/1.65 var(--font-body);
+    color: var(--text-body);
+  }
+
+  .path__video { margin-top: var(--space-7); gap: var(--space-3); }
+  .path__play { width: 16px; height: 16px; fill: currentColor; }
+
+  @media (max-width: 1023.98px) {
+    .paths__grid { grid-template-columns: 1fr; }
+    .path, .path + .path { padding: var(--space-9) 0 0; border-left: 0; }
+    .path + .path { margin-top: var(--space-9); border-top: 1px solid var(--white-10); }
+  }
+  @media (max-width: 767.98px) {
+    .path__num { font-size: 1.875rem; }
+    .path__copy { font-size: var(--fs-body); }
+  }
+</style>

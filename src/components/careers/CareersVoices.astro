@@ -1,0 +1,117 @@
+---
+/**
+ * Careers §6 "A message from our leadership" + §8 "Team voices" (content/site-content.md), side by side: two video
+ * tiles from SAS's YouTube channel, as used on the current careers page:
+ *  - okXEpkixoa8 "From BPO to CEO: Regine's Journey to Purpose and Empowerment" (the leadership message)
+ *  - ZO370l-W38s "What do our VAs say about working with SAS?" (team voices; its line is the current careers
+ *    page's own: "Real experiences from people who are growing their careers with Strategic Assistant Staffing.")
+ * Thumbnails are self-hosted; a click opens the on-page player (VideoPlayer, included on the page).
+ * TODO(confirm): the written summary under the leadership video, and two or three short quotes from current
+ * Virtual Assistants with their names (left out until supplied).
+ */
+import { Picture } from 'astro:assets';
+import leaderThumb from '../../assets/careers/okXEpkixoa8.jpg';
+import teamThumb from '../../assets/careers/ZO370l-W38s.jpg';
+
+const videos = [
+  {
+    id: 'okXEpkixoa8',
+    thumb: leaderThumb,
+    overline: 'Leadership',
+    title: 'A message from our leadership',
+    copy: 'Hear from our leaders about our culture, our vision and how we help every team member grow.',
+    label: 'Regine’s story, a message from our leadership',
+  },
+  {
+    id: 'ZO370l-W38s',
+    thumb: teamThumb,
+    overline: 'Testimonials',
+    title: 'What our team says',
+    copy: 'Real experiences from people who are growing their careers with Strategic Assistant Staffing.',
+    label: 'What our Virtual Assistants say about working with SAS',
+  },
+];
+---
+
+<section class="voices section" aria-label="Videos from our leadership and team">
+  <div class="container voices__grid">
+    {videos.map((v, i) => (
+      <article class="voice reveal" data-stagger={i} aria-labelledby={`voice-${i}`}>
+        <p class="voice__overline">{v.overline}</p>
+        <h2 id={`voice-${i}`} class="voice__title">{v.title}</h2>
+        <p class="voice__copy">{v.copy}</p>
+        <a class="voice__video" href={`https://www.youtube.com/watch?v=${v.id}`} data-video={v.id} aria-label={`Play video: ${v.label}`}>
+          <span class="voice__thumb" data-thumb>
+            <Picture src={v.thumb} formats={['avif', 'webp']} widths={[480, 720, 960, 1280]}
+              sizes="(max-width: 1023.98px) calc(100vw - 32px), 560px" alt="" class="voice__img" loading="lazy" />
+          </span>
+          <span class="voice__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" /></svg></span>
+        </a>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .voices__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-10);
+  }
+  .voice { display: flex; flex-direction: column; }
+  .voice__overline {
+    font: 500 13px/1.2 var(--font-display);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .voice__title {
+    margin-top: var(--space-4);
+    font: 600 clamp(1.625rem, 2.8vw, 2.25rem)/1.15 var(--font-display);
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+  }
+  .voice__copy {
+    max-width: 48ch;
+    margin-top: var(--space-4);
+    font: 400 var(--fs-body)/1.65 var(--font-body);
+    color: var(--text-body);
+  }
+  .voice__video {
+    position: relative;
+    display: block;
+    margin-top: auto;
+    border-radius: var(--radius-media);
+    border: 1px solid var(--white-12);
+    overflow: hidden;
+    box-shadow: 0 30px 70px -30px rgba(255,255,255,.14);
+    transition: transform var(--dur-base) var(--ease-out), border-color var(--dur-halo) var(--ease-out);
+  }
+  .voice__copy + .voice__video { margin-top: var(--space-7); }
+  .voice__video:hover { transform: translateY(-4px); border-color: var(--white-35); }
+  .voice__thumb { display: block; aspect-ratio: 16 / 9; }
+  .voice__img { width: 100%; height: 100%; object-fit: cover; }
+  .voice__play {
+    position: absolute;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 1px solid var(--white-35);
+    background: rgba(7,7,7,.7);
+    box-shadow: var(--glow-1);
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .voice__play svg { width: 22px; height: 22px; margin-left: 3px; fill: var(--text-primary); }
+  .voice__video:hover .voice__play { transform: scale(1.08); }
+
+  @media (max-width: 1023.98px) {
+    .voices__grid { grid-template-columns: 1fr; gap: var(--space-11); max-width: 640px; margin-inline: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .voice__video:hover, .voice__video:hover .voice__play { transform: none; }
+  }
+</style>

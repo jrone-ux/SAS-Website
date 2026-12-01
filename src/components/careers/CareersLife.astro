@@ -1,0 +1,108 @@
+---
+/**
+ * Careers §7 "Life at SAS" (content/site-content.md): centred heading and copy, the four values as columns with a
+ * top rule (no cards), then a strip of four photos from SAS's 2026-11-20 shoot (SAS asked for 2026 photos; these
+ * differ from the ones on Our Story). The content file mentions 13 culture photos; four keep the page light.
+ * Photos settle from a slight zoom as they scroll in (scroll-driven, images only).
+ * TODO(confirm): consent for the people in each photo.
+ */
+import { Picture } from 'astro:assets';
+import SectionHeading from '../SectionHeading.astro';
+import fourWomen from '../../assets/careers/life-four-women.jpg';
+import sofa from '../../assets/careers/life-sofa.jpg';
+import threeJackets from '../../assets/careers/life-three-jackets.jpg';
+import fourStanding from '../../assets/careers/life-four-standing.jpg';
+
+const values = [
+  { title: 'Accountability', text: 'We own our work and our results.' },
+  { title: 'Collaboration', text: 'We help each other and share what we learn.' },
+  { title: 'Recognition', text: 'We celebrate good work, out loud.' },
+  { title: 'Growth', text: 'We train, coach and promote from within.' },
+];
+const photos = [
+  { src: fourWomen, alt: 'Four SAS team members in SAS jackets and polos, smiling together in the office' },
+  { src: sofa, alt: 'Ryan Angott and SAS team members together on the office sofa' },
+  { src: threeJackets, alt: 'Three SAS team members in SAS jackets standing together' },
+  { src: fourStanding, alt: 'Four SAS team members in SAS jackets standing side by side' },
+];
+---
+
+<section class="life section" aria-labelledby="clife-title">
+  <div class="container">
+    <SectionHeading id="clife-title" overline="Culture" title="Life at SAS" lead="A workplace built on growth, collaboration and continuous improvement." />
+
+    <ul class="life__values">
+      {values.map((v, i) => (
+        <li class="life__value reveal" data-stagger={i}>
+          <h3 class="life__name">{v.title}</h3>
+          <p class="life__text">{v.text}</p>
+        </li>
+      ))}
+    </ul>
+
+    <ul class="life__photos">
+      {photos.map((p) => (
+        <li class="life__photo reveal reveal--plain">
+          <Picture src={p.src} formats={['avif', 'webp']} widths={[360, 540, 720, 960]}
+            sizes="(max-width: 767.98px) 46vw, (max-width: 1279.98px) 23vw, 280px" alt={p.alt} class="life__img scroll-linked" loading="lazy" />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .life__values {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-7);
+    margin-top: var(--space-10);
+  }
+  .life__value { padding-top: var(--space-5); border-top: 1px solid var(--white-16); }
+  .life__name {
+    font: 600 var(--fs-h3)/1.3 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+  .life__text {
+    margin-top: var(--space-2);
+    font: 400 var(--fs-body)/1.6 var(--font-body);
+    color: var(--text-body);
+  }
+
+  .life__photos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-10);
+  }
+  .life__photo {
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-media);
+    border: 1px solid var(--white-10);
+    overflow: clip;
+    background: var(--surface-1);
+  }
+  .life__img { width: 100%; height: 100%; object-fit: cover; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .life__photo .scroll-linked {
+        animation: clife-settle linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 45%;
+      }
+      @keyframes clife-settle { from { transform: scale(1.1); } to { transform: scale(1); } }
+    }
+  }
+
+  @media (max-width: 1023.98px) {
+    .life__values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 767.98px) {
+    .life__values { gap: var(--space-5); margin-top: var(--space-9); }
+    .life__photos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-9); }
+  }
+  @media (max-width: 379.98px) {
+    .life__values { grid-template-columns: 1fr; }
+  }
+</style>
