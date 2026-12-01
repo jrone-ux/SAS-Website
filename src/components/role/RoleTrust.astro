@@ -1,0 +1,46 @@
+---
+/**
+ * Role page "Trust strip" (Bookkeeping §2, in place of the proof bar). One static glass card: a shield icon tile,
+ * the label and one line of copy.
+ */
+import { icons } from '../../data/icons';
+
+interface Props { label: string; copy: string }
+const { label, copy } = Astro.props;
+---
+
+<section class="trust" aria-label={label}>
+  <div class="container">
+    <div class="panel trust__card reveal">
+      <div class="panel__inner trust__inner">
+        <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={icons.shield} /></span>
+        <p class="trust__text"><strong class="trust__label">{label}</strong> {copy}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .trust { padding-bottom: var(--space-13); }
+  .trust__card { max-width: 920px; margin-inline: auto; }
+  .trust__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    padding: var(--space-7) var(--space-8);
+  }
+  .trust__text {
+    font: 400 var(--fs-body)/1.6 var(--font-body);
+    color: var(--text-body);
+  }
+  .trust__label {
+    font: 600 var(--fs-lead)/1.4 var(--font-display);
+    color: var(--text-primary);
+  }
+  @media (max-width: 1023.98px) { .trust { padding-bottom: var(--space-11); } }
+  @media (max-width: 767.98px) {
+    .trust { padding-bottom: var(--space-10); }
+    .trust__inner { flex-direction: column; align-items: flex-start; gap: var(--space-4); padding: var(--space-6); }
+    .trust__label { display: block; margin-bottom: var(--space-1); }
+  }
+</style>

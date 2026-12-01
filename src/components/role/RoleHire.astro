@@ -1,0 +1,109 @@
+---
+/**
+ * Role page "Who we hire" + "Your Account Manager" (content §6 and §7) in one section.
+ * Left: the section heading and four divider rows (label, line), no icon tiles. Right: the Account Manager as this
+ * section's one featured card (DESIGN.md §5.3, gold border). Without an Account Manager (Bookkeeping), the rows sit
+ * two by two under the heading.
+ */
+import SectionHeading from '../SectionHeading.astro';
+import { icons } from '../../data/icons';
+
+interface Props {
+  title: string;
+  items: { label: string; text: string }[];
+  accountManager?: { title: string; copy: string };
+}
+const { title, items, accountManager } = Astro.props;
+---
+
+<section class:list={['hire section', { 'hire--solo': !accountManager }]} aria-labelledby="hire-title">
+  <div class="container hire__grid">
+    <div class="hire__main">
+      <SectionHeading id="hire-title" align="left" overline="Who we hire" title={title} />
+      <dl class="hire__list">
+        {items.map((h, i) => (
+          <div class="hire__item reveal" data-stagger={i % 2}>
+            <dt class="hire__label">{h.label}</dt>
+            <dd class="hire__text">{h.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    {accountManager && (
+      <div class="hire__am panel panel--featured reveal" data-stagger="1">
+        <div class="panel__inner hire__am-inner">
+          <span class="icon-tile icon-tile--featured" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={icons.trending} /></span>
+          <p class="hire__am-overline">Your Account Manager</p>
+          <h3 class="hire__am-title">{accountManager.title}</h3>
+          <p class="hire__am-copy">{accountManager.copy}</p>
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .hire__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-10);
+    align-items: center;
+  }
+  .hire__list {
+    display: grid;
+    margin: var(--space-8) 0 0;
+  }
+  .hire__item {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: var(--space-5);
+    padding: var(--space-5) 0;
+    border-top: 1px solid var(--white-10);
+  }
+  .hire__label {
+    font: 600 var(--fs-card)/1.6 var(--font-display);
+    color: var(--text-primary);
+  }
+  .hire__text {
+    margin: 0;
+    font: 400 var(--fs-card)/1.6 var(--font-body);
+    color: var(--text-body);
+  }
+
+  /* Bookkeeping: no Account Manager card, so the rows go two by two across the full width. */
+  .hire--solo .hire__grid { grid-template-columns: 1fr; }
+  .hire--solo .hire__list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-10); }
+
+  /* ---------- Account Manager (featured) ---------- */
+  .hire__am-inner { padding: var(--space-9) var(--space-8); }
+  .hire__am-overline {
+    margin-top: var(--space-6);
+    font: 500 13px/1.2 var(--font-display);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .hire__am-title {
+    margin-top: var(--space-3);
+    font: 600 clamp(1.5rem, 2.4vw, 2rem)/1.2 var(--font-display);
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+  .hire__am-copy {
+    margin-top: var(--space-4);
+    font: 400 var(--fs-body)/1.65 var(--font-body);
+    color: var(--text-featured);
+  }
+
+  @media (max-width: 1023.98px) {
+    .hire__grid { grid-template-columns: 1fr; gap: var(--space-9); }
+    .hire__am { max-width: 640px; }
+  }
+  @media (max-width: 767.98px) {
+    .hire--solo .hire__list { grid-template-columns: 1fr; }
+    .hire__item { grid-template-columns: 1fr; gap: var(--space-1); }
+    .hire__am-inner { padding: var(--space-7) var(--space-6); }
+  }
+</style>

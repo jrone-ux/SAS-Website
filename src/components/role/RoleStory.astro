@@ -1,0 +1,79 @@
+---
+/**
+ * Written client story and/or quote for a role page's "Client experience" section (DESIGN.md §7.11 testimonial
+ * card: quote in Inter 18px white, then name and role). Real quotes only, from content/site-content.md.
+ * No client photo is shown: none has been supplied.
+ */
+interface Props {
+  story?: string;
+  quote?: { text: string; name: string; role: string };
+}
+const { story, quote } = Astro.props;
+---
+
+<div class="panel story reveal">
+  <div class:list={['panel__inner', 'story__inner', { 'story__inner--split': story && quote }]}>
+    {story && <p class="story__text">{story}</p>}
+    {quote && (
+      <figure class="story__quote">
+        <svg class="story__mark" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.76-2.02-2-2H4c-1.25 0-2 .75-2 1.97V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .01-1 1.03V20c0 1 0 1 1 1z" />
+          <path d="M15 21c3 0 7-1 7-8V5c0-1.25-.76-2.02-2-2h-4c-1.25 0-2 .75-2 1.97V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z" />
+        </svg>
+        <blockquote class="story__blockquote"><p>“{quote.text}”</p></blockquote>
+        <figcaption class="story__cite">
+          <span class="story__name">{quote.name}</span>
+          <span class="story__role">{quote.role}</span>
+        </figcaption>
+      </figure>
+    )}
+  </div>
+</div>
+
+<style>
+  .story__inner { padding: var(--space-9); }
+  .story__inner--split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-9);
+    align-items: center;
+  }
+  .story__text {
+    font: 400 var(--fs-lead)/1.7 var(--font-body);
+    color: var(--text-body);
+  }
+  .story__inner--split .story__quote {
+    padding-left: var(--space-9);
+    border-left: 1px solid var(--white-10);
+  }
+  .story__quote { margin: 0; }
+  .story__mark {
+    width: 32px;
+    height: 32px;
+    fill: none;
+    stroke: var(--gold-text);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .story__blockquote { margin: var(--space-5) 0 0; }
+  .story__blockquote p {
+    font: 400 1.125rem/1.6 var(--font-body);
+    color: var(--text-primary);
+    text-wrap: pretty;
+  }
+  .story__cite {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: var(--space-6);
+  }
+  .story__name { font: 600 15px/1.4 var(--font-body); color: var(--text-primary); }
+  .story__role { font: 400 var(--fs-small)/1.5 var(--font-body); color: var(--text-muted); }
+
+  @media (max-width: 767.98px) {
+    .story__inner { padding: var(--space-7) var(--space-6); }
+    .story__inner--split { grid-template-columns: 1fr; gap: var(--space-7); }
+    .story__inner--split .story__quote { padding-left: 0; padding-top: var(--space-7); border-left: 0; border-top: 1px solid var(--white-10); }
+  }
+</style>

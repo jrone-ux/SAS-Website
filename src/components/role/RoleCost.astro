@@ -1,0 +1,111 @@
+---
+/**
+ * Role page "Cost comparison" (or Bookkeeping "Pricing"). One card per option; the SAS option is this section's
+ * one featured card (DESIGN.md §5.3). Each card: option name, price (Sora, large), period and a one-line note.
+ * Then the saving line, with the amount in the gold shimmer (the only shimmer in this viewport).
+ * Three options sit in a row; four go four across on desktop and two by two on tablet.
+ */
+import SectionHeading from '../SectionHeading.astro';
+import type { Price } from '../../data/roles';
+
+interface Props {
+  overline: string;
+  title: string;
+  options: { name: string; price: Price; featured?: boolean }[];
+  saving?: { before: string; amount: string; after: string };
+}
+const { overline, title, options, saving } = Astro.props;
+---
+
+<section class="cost section" aria-labelledby="cost-title">
+  <div class="container">
+    {/* TODO(confirm): source for the US hire and saving figures (the same open item as the home page cost comparison). */}
+    <SectionHeading id="cost-title" overline={overline} title={title} />
+    <ul class:list={['cost__grid', `cost__grid--${options.length}`]}>
+      {options.map((o, i) => (
+        <li class:list={['panel', 'reveal', { 'panel--featured': o.featured }]} data-stagger={i}>
+          <div class="panel__inner cost__card">
+            <h3 class:list={['cost__name', { 'cost__name--featured': o.featured }]}>{o.name}</h3>
+            <p class="cost__price">
+              <span class="cost__value">{o.price.value}</span>
+              {o.price.period && <span class="cost__period">{o.price.period}</span>}
+            </p>
+            <p class:list={['cost__note', { 'cost__note--featured': o.featured }]}>{o.price.note}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    {saving && (
+      <p class="cost__saving reveal">{saving.before}<span class="gold-text cost__amount">{saving.amount}</span>{saving.after}</p>
+    )}
+  </div>
+</section>
+
+<style>
+  .cost__grid {
+    display: grid;
+    gap: 22px;
+    margin-top: var(--space-10);
+  }
+  .cost__grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cost__grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .cost__card {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-8) var(--space-7);
+  }
+  .cost__name {
+    font: 500 var(--fs-card)/1.45 var(--font-body);
+    color: var(--text-nav);
+    min-height: 2.9em;
+  }
+  .cost__name--featured { color: var(--gold-text); font-weight: 600; }
+  /* Value, then the period on its own line, in every card: a long range can wrap without knocking the
+     cards out of line, and the note below is pinned to the bottom so the dividers line up across the row. */
+  .cost__price {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin: var(--space-5) 0 var(--space-6);
+  }
+  .cost__value {
+    font: 600 clamp(1.75rem, 2.6vw, 2.25rem)/1.1 var(--font-display);
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .cost__period {
+    font: 400 var(--fs-card)/1.4 var(--font-body);
+    color: var(--text-muted);
+  }
+  .cost__note {
+    margin-top: auto;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--white-10);
+    font: 400 var(--fs-card)/1.6 var(--font-body);
+    color: var(--text-body);
+  }
+  .cost__note--featured { color: var(--text-featured); }
+
+  .cost__saving {
+    margin-top: var(--space-9);
+    text-align: center;
+    font: 600 clamp(1.25rem, 2.2vw, 1.625rem)/1.35 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+  .cost__amount { white-space: nowrap; }
+
+  @media (max-width: 1023.98px) {
+    .cost__grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cost__grid--4 .cost__value { font-size: 1.75rem; }
+  }
+  @media (max-width: 767.98px) {
+    .cost__grid--3, .cost__grid--4 { grid-template-columns: 1fr; gap: var(--space-4); margin-top: var(--space-9); }
+    .cost__card { padding: var(--space-6); }
+    .cost__name { min-height: 0; }
+  }
+</style>

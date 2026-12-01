@@ -5,6 +5,11 @@
  * The H1 may carry one gold shimmer phrase (`shimmer`, must appear in `title`): the one shimmer for this viewport.
  * Atmosphere (§8, hero only): radial glow, the light beam from the top right and ≤ 12 particles. All decorative,
  * aria-hidden, pointer-events: none, paused off-screen and still under reduced motion.
+ *
+ * Split variant: fill the `media` slot (e.g. a role page's Virtual Assistant portrait) and the hero becomes text left,
+ * media right on desktop, stacked (text first) below 1024px.
+ * TODO(design): DESIGN.md §4 only describes the centred hero; the split variant is the role pages' merge of
+ * "Meet your Virtual Assistant" into the hero (approved by SAS on 2026-11-30 to cut sections).
  */
 interface Props {
   /** Small gold label above the H1, e.g. "Contact". */
@@ -22,6 +27,7 @@ const [before, lit, after] = at >= 0 && shimmer
   : [title, '', ''];
 
 const hasActions = Astro.slots.has('default');
+const hasMedia = Astro.slots.has('media');
 
 // Particles: left %, top %, size px, twinkle duration s, delay s.
 const particles: [number, number, number, number, number][] = [
@@ -31,7 +37,7 @@ const particles: [number, number, number, number, number][] = [
 ];
 ---
 
-<section class="page-hero" aria-labelledby="page-title" data-ambient>
+<section class:list={['page-hero', { 'page-hero--split': hasMedia }]} aria-labelledby="page-title" data-ambient>
   <div class="page-hero__atmos" aria-hidden="true">
     <div class="page-hero__radial"></div>
     <div class="page-hero__beam">
@@ -46,17 +52,20 @@ const particles: [number, number, number, number, number][] = [
     ))}
   </div>
 
-  <div class="container page-hero__inner">
-    {overline && <p class="page-hero__overline reveal">{overline}</p>}
-    <h1 id="page-title" class="page-hero__title reveal" data-stagger="1">
-      {before}{lit && <span class="gold-text">{lit}</span>}{after}
-    </h1>
-    {lead && <p class="page-hero__lead reveal" data-stagger="2">{lead}</p>}
-    {hasActions && (
-      <div class="page-hero__actions reveal" data-stagger="3">
-        <slot />
-      </div>
-    )}
+  <div class="container page-hero__grid">
+    <div class="page-hero__inner">
+      {overline && <p class="page-hero__overline reveal">{overline}</p>}
+      <h1 id="page-title" class="page-hero__title reveal" data-stagger="1">
+        {before}{lit && <span class="gold-text">{lit}</span>}{after}
+      </h1>
+      {lead && <p class="page-hero__lead reveal" data-stagger="2">{lead}</p>}
+      {hasActions && (
+        <div class="page-hero__actions reveal" data-stagger="3">
+          <slot />
+        </div>
+      )}
+    </div>
+    {hasMedia && <div class="page-hero__media"><slot name="media" /></div>}
   </div>
 </section>
 
@@ -168,8 +177,26 @@ const particles: [number, number, number, number, number][] = [
     margin-top: var(--space-8);
   }
 
+  /* ---------- Split variant (media slot) ---------- */
+  .page-hero--split { text-align: left; }
+  .page-hero--split .page-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: var(--space-10);
+    align-items: center;
+  }
+  .page-hero--split .page-hero__inner { align-items: flex-start; }
+  .page-hero--split .page-hero__title {
+    max-width: 16ch;
+    font-size: clamp(2.4rem, 4.4vw, 3.5rem);
+  }
+  .page-hero--split .page-hero__lead { max-width: 540px; }
+  .page-hero--split .page-hero__actions { justify-content: flex-start; }
+  .page-hero__media { min-width: 0; }
+
   @media (max-width: 1023.98px) {
     .page-hero { padding: var(--space-10) 0 var(--space-11); }
+    .page-hero--split .page-hero__grid { grid-template-columns: 1fr; gap: var(--space-9); }
   }
   @media (max-width: 767.98px) {
     .page-hero { padding: var(--space-9) 0 var(--space-10); }

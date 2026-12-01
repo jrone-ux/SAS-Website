@@ -11,6 +11,10 @@
  * the card and the video stops (the iframe is removed). Thumbnails are self-hosted and the player uses
  * youtube-nocookie.com, so nothing loads from YouTube until someone presses play.
  * No JS: each card is an ordinary link to the video on YouTube. Reduced motion: no zoom, it just appears.
+ *
+ * Reused on the role pages ("Client experience") with their own overline and title. Anything passed in the default
+ * slot (a written client story or quote) sits between the heading and the videos; `videos={false}` leaves the
+ * videos out (Bookkeeping has a written quote only).
  */
 // TODO(confirm): full names and companies for Karen, John, Zack and Karen (only first names appear in the videos).
 import { Picture } from 'astro:assets';
@@ -19,6 +23,15 @@ import t1 from '../assets/testimonials/95f1nkghIlQ.jpg';
 import t2 from '../assets/testimonials/3bHcvqY2940.jpg';
 import t3 from '../assets/testimonials/LLzmxIXqgyo.jpg';
 import t4 from '../assets/testimonials/TL-OvgonUAs.jpg';
+
+interface Props {
+  overline?: string;
+  title?: string;
+  videos?: boolean;
+}
+const { overline = 'Client results', title = 'What our clients say.', videos: showVideos = true } = Astro.props;
+// Rendered up front so an empty slot (e.g. a conditional that came out false) leaves no gap.
+const extra = Astro.slots.has('default') ? (await Astro.slots.render('default')).trim() : '';
 
 const videos = [
   { id: '95f1nkghIlQ', thumb: t1, quote: 'She is a gold star.', name: 'Karen' },
@@ -30,9 +43,11 @@ const videos = [
 
 <section class="results section" aria-labelledby="results-title">
   <div class="container">
-    <SectionHeading id="results-title" overline="Client results" title="What our clients say." />
+    <SectionHeading id="results-title" overline={overline} title={title} />
 
-    <ul class="results__grid" data-reveal-group>
+    {extra && <div class="results__extra" set:html={extra} />}
+
+    {showVideos && <ul class="results__grid" data-reveal-group>
       {videos.map((v, i) => (
         <li class="reveal" data-stagger={i}>
           <a
@@ -66,19 +81,21 @@ const videos = [
           </a>
         </li>
       ))}
-    </ul>
+    </ul>}
 
     <div class="results__all reveal">
       <a class="btn-ghost" href="/clients">See client results<span aria-hidden="true">→</span><span class="sheen" aria-hidden="true"></span></a>
     </div>
   </div>
 
-  <dialog class="player" aria-label="Client video">
-    <button class="player__close" type="button" aria-label="Close video">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
-    </button>
-    <div class="player__frame"></div>
-  </dialog>
+  {showVideos && (
+    <dialog class="player" aria-label="Client video">
+      <button class="player__close" type="button" aria-label="Close video">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+      </button>
+      <div class="player__frame"></div>
+    </dialog>
+  )}
 </section>
 
 <script>
@@ -158,6 +175,10 @@ const videos = [
 </script>
 
 <style>
+  /* Written story / quote passed in by role pages, between the heading and the videos. */
+  .results__extra { max-width: 920px; margin: var(--space-10) auto 0; }
+  .results__extra + .results__grid { margin-top: var(--space-9); }
+
   /* One row of four. Below 1024px the same row scrolls sideways (snap per card) instead of stacking. */
   .results__grid {
     display: grid;

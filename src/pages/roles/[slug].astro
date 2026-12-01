@@ -1,0 +1,88 @@
+---
+/**
+ * Role pages ( /roles/sales-business-development, /roles/executive-assistant, /roles/marketing-social-media,
+ * /roles/customer-service, /roles/bookkeeping ): one template, data from src/data/roles.ts
+ * (content/site-content.md, section by section).
+ *
+ * Order (trimmed 2026-11-30): hero with the Virtual Assistant's photo → proof bar (or Bookkeeping's trust strip) →
+ * what they handle + tools → who we hire + Account Manager → cost comparison / pricing → client experience → FAQ →
+ * closing call to action. "Common challenges" was cut.
+ *
+ * TODO(confirm): each page's open items are listed in `confirm` in src/data/roles.ts (names and consent for the
+ * people pictured, role videos, client quotes, cost sources, and FAQ answers still to come).
+ */
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProofBar from '../../components/ProofBar.astro';
+import RolePortrait from '../../components/role/RolePortrait.astro';
+import RoleTrust from '../../components/role/RoleTrust.astro';
+import RoleWork from '../../components/role/RoleWork.astro';
+import RoleHire from '../../components/role/RoleHire.astro';
+import RoleCost from '../../components/role/RoleCost.astro';
+import Testimonials from '../../components/Testimonials.astro';
+import RoleStory from '../../components/role/RoleStory.astro';
+import Faq from '../../components/Faq.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { rolePages, type RolePage } from '../../data/roles';
+
+export const getStaticPaths = (() =>
+  rolePages.map((role) => ({ params: { slug: role.slug }, props: { role } }))) satisfies GetStaticPaths;
+
+interface Props { role: RolePage }
+const { role } = Astro.props;
+
+const site = 'https://strategic-assistant.com';
+const service = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: `${role.name} Virtual Assistant`,
+  serviceType: `${role.name} Virtual Assistant`,
+  description: role.seo.description,
+  url: `${site}/roles/${role.slug}`,
+  areaServed: 'US',
+  provider: { '@type': 'Organization', name: 'Strategic Assistant Staffing', url: site },
+};
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+    { '@type': 'ListItem', position: 2, name: 'Our Roles', item: `${site}/roles` },
+    { '@type': 'ListItem', position: 3, name: role.name, item: `${site}/roles/${role.slug}` },
+  ],
+};
+const hasStory = Boolean(role.results.story || role.results.quote);
+const hasResults = hasStory || role.results.videos;
+---
+
+<BaseLayout title={role.seo.title} description={role.seo.description}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(service)} />
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(breadcrumbs)} />
+
+  <PageHero overline={role.hero.overline} title={role.hero.title} shimmer={role.hero.shimmer} lead={role.hero.lead}>
+    <a class="btn-primary" href="/contact">Book a call<span class="sheen" aria-hidden="true"></span></a>
+    <RolePortrait slot="media" title={role.meet.title} photo={role.meet.photo} alt={role.meet.alt} />
+  </PageHero>
+
+  {role.proof && <ProofBar />}
+  {role.trust && <RoleTrust label={role.trust.label} copy={role.trust.copy} />}
+
+  <RoleWork
+    title={role.capabilities.title}
+    items={role.capabilities.items}
+    toolsTitle={role.tools.title}
+    tools={role.tools.groups}
+  />
+  <RoleHire title={role.hire.title} items={role.hire.items} accountManager={role.accountManager} />
+  <RoleCost {...role.cost} />
+
+  {hasResults && (
+    <Testimonials overline="Client experience" title={role.results.title} videos={role.results.videos}>
+      {hasStory && <RoleStory story={role.results.story} quote={role.results.quote} />}
+    </Testimonials>
+  )}
+
+  <Faq faqs={role.faqs} />
+  <CtaBand headline={role.cta.headline} shimmer={role.cta.shimmer} copy={role.cta.copy} />
+</BaseLayout>
