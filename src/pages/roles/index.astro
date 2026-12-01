@@ -1,0 +1,83 @@
+---
+/**
+ * Our Roles ( /roles ): content/site-content.md "Our Roles".
+ * Order: hero → role cards (with photos) → beyond staffing → how we place your Virtual Assistant (the home page's
+ * five steps, with this page's heading) → strategy session band (Book a call, with Ryan's portrait).
+ */
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import RoleCards from '../../components/roles/RoleCards.astro';
+import BeyondStaffing from '../../components/roles/BeyondStaffing.astro';
+import HowItWorks from '../../components/HowItWorks.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import ryan from '../../assets/ryan-angott.png';
+
+const site = 'https://strategic-assistant.com';
+const roleList = [
+  ['Sales & Business Development', '/roles/sales-business-development'],
+  ['Executive Assistant', '/roles/executive-assistant'],
+  ['Marketing & Social Media', '/roles/marketing-social-media'],
+  ['Customer Service', '/roles/customer-service'],
+  ['Bookkeeping', '/roles/bookkeeping'],
+];
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Virtual Assistant roles',
+  itemListElement: roleList.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, url: `${site}${path}` })),
+};
+---
+
+<BaseLayout
+  title="Virtual Assistant Roles for Growing Businesses | SAS"
+  description="Five trained Virtual Assistant roles: sales and business development, executive assistant, marketing and social media, customer service, and full-charge bookkeeping."
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(itemList)} />
+
+  <PageHero
+    overline="Our roles"
+    title="Five Virtual Assistant roles, built around how your business grows"
+    shimmer="how your business grows"
+    lead="We don’t just fill seats. You get the right role, a playbook for the work, KPIs from day one, and an Account Manager to keep it all on track."
+  >
+    <a class="btn-primary" href="/contact">Book a call<span class="sheen" aria-hidden="true"></span></a>
+  </PageHero>
+
+  <RoleCards />
+  <BeyondStaffing />
+  <HowItWorks
+    overline="People. Process. Performance."
+    title="A structured process from first call to first result."
+    showMatchLine={false}
+  />
+  <CtaBand
+    overline="Free strategy session"
+    headline="Not sure which role you need?"
+    shimmer="role you need?"
+    copy="Book a free growth strategy session with Ryan Angott. You’ll leave with a plan for where a Virtual Assistant can add output in your business."
+    buttons="book"
+  >
+    <Picture
+      slot="lead"
+      src={ryan}
+      formats={['avif', 'webp']}
+      fallbackFormat="webp"
+      widths={[88, 176]}
+      sizes="88px"
+      alt="Ryan Angott"
+      class="strategy__ryan img-fade"
+      loading="lazy"
+    />
+  </CtaBand>
+</BaseLayout>
+
+<style>
+  /* Global: the class lands on the <img> rendered inside <Picture>, outside this file's scope. */
+  :global(.strategy__ryan) {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--white-16), 0 12px 36px -10px rgba(255,255,255,.18);
+  }
+</style>

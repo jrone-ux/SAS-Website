@@ -73,6 +73,10 @@ for (const prof of profiles) {
   else pass(`reveals start immediately on entering the screen (${latency.tested} sampled)`);
 
   // ---- Scroll smoothness: 4× CPU slowdown, scroll the whole page down and back up, one step per frame.
+  // Measured once the page has settled (images decoded, embeds loaded): measuring straight after load reads
+  // the one-off decode work as scroll jank and swings by 2× between runs.
+  await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } scrollTo(0, 0); });
+  await page.waitForTimeout(3000);
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   const smooth = await page.evaluate(async () => {

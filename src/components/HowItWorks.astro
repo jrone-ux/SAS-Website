@@ -6,8 +6,22 @@
  * through the viewport, and each step's number lights up as the light reaches it (CSS scroll-driven
  * animation on a named view timeline). Without support, or with reduced motion, every step simply shows
  * lit and the line full. Five in a row on desktop; a vertical timeline below 1024px.
+ * Reused on /roles ("How we place your Virtual Assistant") with its own overline and title, and without the
+ * "Most roles are matched in 7–10 days" line.
  */
 import SectionHeading from './SectionHeading.astro';
+
+interface Props {
+  overline?: string;
+  title?: string;
+  /** Show "Most roles are matched in 7–10 days." above the button. */
+  showMatchLine?: boolean;
+}
+const {
+  overline = 'How it works',
+  title = 'From first call to a trained Virtual Assistant in five steps.',
+  showMatchLine = true,
+} = Astro.props;
 
 const steps = [
   { title: 'Discovery call', text: 'We learn where your time goes and which role fits.' },
@@ -22,8 +36,8 @@ const steps = [
   <div class="container">
     <SectionHeading
       id="how-title"
-      overline="How it works"
-      title="From first call to a trained Virtual Assistant in five steps."
+      overline={overline}
+      title={title}
       class="how__heading"
     />
 
@@ -38,7 +52,7 @@ const steps = [
     </ol>
 
     <div class="how__foot reveal">
-      <p class="how__line">Most roles are matched in <span class="gold-text how__nowrap">7–10 days.</span></p>
+      {showMatchLine && <p class="how__line">Most roles are matched in <span class="gold-text how__nowrap">7–10 days.</span></p>}
       <a class="btn-ghost how__btn" href="/how-it-works">See the full process<span aria-hidden="true">→</span><span class="sheen" aria-hidden="true"></span></a>
     </div>
   </div>

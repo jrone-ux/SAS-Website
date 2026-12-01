@@ -1,0 +1,237 @@
+---
+/**
+ * /roles §2 "Role cards" (content/site-content.md; DESIGN.md §7.6 service card, §10 imagery).
+ * Five linked cards (the whole card is the <a>). Each: a photo of a Virtual Assistant at work, the role's icon
+ * tile overlapping the photo's lower edge, the role name, one line, four tasks and "Explore the role →".
+ * Photos: portraits from the 2026-11-20 SAS shoot, all in the black SAS polo against the same office backdrop, so
+ * the five cards read as a set. They fade into the card at the bottom.
+ * Layout: 3 + 2 (centred) on desktop, 2 + 2 + 1 (centred) on tablet, one column on phones. Rows line up through
+ * subgrid, as on the home page's role cards.
+ */
+import { Picture } from 'astro:assets';
+import SectionHeading from '../SectionHeading.astro';
+import salesImg from '../../assets/roles/sales-business-development.jpg';
+import execImg from '../../assets/roles/executive-assistant.jpg';
+import marketingImg from '../../assets/roles/marketing-social-media.jpg';
+import serviceImg from '../../assets/roles/customer-service.jpg';
+import booksImg from '../../assets/roles/bookkeeping.jpg';
+
+// TODO(confirm): names and consent for the five Virtual Assistants pictured (2026-11-20 shoot: _MG_3843,
+// _MG_3675, _MG_4017, _MG_3988, _MG_3974), and whether each works in the role their photo is shown with.
+const roles = [
+  {
+    name: 'Sales & Business Development',
+    href: '/roles/sales-business-development',
+    line: 'Fill your pipeline and keep outreach moving.',
+    tasks: ['Outbound prospecting and outreach', 'Discovery call scheduling', 'Pipeline and CRM management', 'Lead qualification and follow-ups'],
+    photo: salesImg,
+    alt: 'Smiling SAS Virtual Assistant in the team polo',
+    icon: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>', // target
+  },
+  {
+    name: 'Executive Assistant',
+    href: '/roles/executive-assistant',
+    line: 'Get your workday back.',
+    tasks: ['Calendar and inbox management', 'Travel coordination', 'Executive task support', 'Meeting notes and follow-ups'],
+    photo: execImg,
+    alt: 'SAS Virtual Assistant in the team polo, smiling at the camera',
+    icon: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>', // calendar-check
+  },
+  {
+    name: 'Marketing & Social Media',
+    href: '/roles/marketing-social-media',
+    line: 'Keep your brand consistent.',
+    tasks: ['Content creation and scheduling', 'Social media management', 'Campaign monitoring', 'Graphic design support'],
+    photo: marketingImg,
+    alt: 'SAS Virtual Assistant in the team polo, in the SAS office',
+    icon: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>', // megaphone
+  },
+  {
+    name: 'Customer Service',
+    href: '/roles/customer-service',
+    line: 'Answer every customer on time.',
+    tasks: ['Chat, email and phone support', 'Ticket resolution', 'Customer follow-ups', 'CRM updates'],
+    photo: serviceImg,
+    alt: 'SAS Virtual Assistant in the team polo, laughing',
+    icon: '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>', // headphones
+  },
+  {
+    name: 'Bookkeeping',
+    href: '/roles/bookkeeping',
+    line: 'Keep your books accurate and current.',
+    tasks: ['Bank and credit card reconciliation', 'Accounts payable and receivable', 'Invoicing and expense tracking', 'Monthly financial reporting'],
+    photo: booksImg,
+    alt: 'SAS Virtual Assistant with glasses in the team polo, smiling',
+    icon: '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8"/><path d="M16 14v4"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>', // calculator
+  },
+];
+---
+
+<section class="rcards section" aria-labelledby="rcards-title">
+  <div class="container">
+    <SectionHeading id="rcards-title" title="Choose a role." />
+
+    <ul class="rcards__grid">
+      {roles.map((r, i) => (
+        <li class="rcards__item reveal" data-stagger={i % 3}>
+          <a class="card panel rcards__card" href={r.href}>
+            <div class="panel__inner rcards__inner">
+              <div class="rcards__photo">
+                <Picture
+                  src={r.photo}
+                  formats={['avif', 'webp']}
+                  widths={[400, 600, 800]}
+                  sizes="(max-width: 767.98px) calc(100vw - 32px), (max-width: 1023.98px) 46vw, 372px"
+                  alt={r.alt}
+                  class="rcards__img img-fade"
+                  loading="lazy"
+                />
+                <span class="icon-tile rcards__icon" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={r.icon} /></span>
+              </div>
+              <div class="rcards__head">
+                <h3 class="rcards__name">{r.name}</h3>
+                <p class="rcards__line">{r.line}</p>
+              </div>
+              <ul class="rcards__tasks">
+                {r.tasks.map((t) => <li>{t}</li>)}
+              </ul>
+              <span class="rcards__more">Explore the role<span aria-hidden="true">→</span></span>
+              <span class="sheen" aria-hidden="true"></span>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* Six-track grid: each card spans two tracks, so the second row of two can sit centred. */
+  .rcards__grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    column-gap: 22px;
+    row-gap: 0;
+    margin-top: var(--space-10);
+  }
+  .rcards__item { grid-column: span 2; margin-bottom: 22px; }
+  .rcards__item:nth-child(4) { grid-column: 2 / span 2; }
+
+  /* Cards in a row share five row tracks (photo, name + line, tasks, link) through subgrid. */
+  .rcards__item,
+  .rcards__card,
+  .rcards__inner {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+
+  .rcards__card {
+    width: 100%;
+    color: inherit;
+    text-decoration: none;
+    border-radius: var(--radius-card);
+  }
+  .rcards__card:focus-visible { outline-offset: 4px; }
+  .rcards__inner { padding: 0 0 var(--space-7); }
+
+  /* ---------- Photo ---------- */
+  .rcards__photo {
+    position: relative;
+    aspect-ratio: 4 / 3;
+  }
+  .rcards__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Fade the lower edge into the card surface. */
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
+    mask-image: linear-gradient(to bottom, #000 62%, transparent);
+    transition: opacity 600ms var(--ease-out), transform 700ms var(--ease-out);
+  }
+  .rcards__card:hover .rcards__img { transform: scale(1.03); }
+  .rcards__icon {
+    position: absolute;
+    left: 30px;
+    bottom: -14px;
+    background: linear-gradient(145deg, var(--surface-3), var(--surface-1));
+  }
+
+  /* ---------- Text ---------- */
+  .rcards__head,
+  .rcards__tasks,
+  .rcards__more { margin-inline: 30px; }
+  .rcards__head { align-self: start; padding-top: var(--space-8); }
+  .rcards__name {
+    font: 600 var(--fs-h3)/1.3 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+  .rcards__line {
+    margin-top: 10px;
+    font: 400 var(--fs-card)/1.6 var(--font-body);
+    color: var(--text-body);
+  }
+  .rcards__tasks {
+    align-self: start;
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--white-10);
+  }
+  .rcards__tasks li {
+    position: relative;
+    padding-left: 18px;
+    font: 400 var(--fs-card)/1.5 var(--font-body);
+    color: var(--text-body);
+  }
+  .rcards__tasks li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: .62em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--white-35);
+  }
+  .rcards__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: end;
+    justify-self: start;
+    padding-top: var(--space-6);
+    font: 500 var(--fs-card)/1 var(--font-body);
+    color: var(--text-nav);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .rcards__more span { transition: transform var(--dur-base) var(--ease-out); }
+  .rcards__card:hover .rcards__more,
+  .rcards__card:focus-visible .rcards__more { color: var(--text-primary); }
+  .rcards__card:hover .rcards__more span { transform: translateX(3px); }
+
+  /* Tablet: two per row, the fifth card centred. */
+  @media (max-width: 1023.98px) {
+    .rcards__grid { grid-template-columns: repeat(4, 1fr); }
+    .rcards__item:nth-child(4) { grid-column: span 2; }
+    .rcards__item:nth-child(5) { grid-column: 2 / span 2; }
+  }
+  /* Phones: one column. */
+  @media (max-width: 767.98px) {
+    .rcards__grid { grid-template-columns: 1fr; margin-top: var(--space-9); }
+    .rcards__item { margin-bottom: var(--space-4); }
+    .rcards__item,
+    .rcards__item:nth-child(4),
+    .rcards__item:nth-child(5) { grid-column: auto; }
+    .rcards__inner { padding-bottom: var(--space-6); }
+    .rcards__head, .rcards__tasks, .rcards__more { margin-inline: var(--space-6); }
+    .rcards__icon { left: var(--space-6); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rcards__card:hover .rcards__img { transform: none; }
+  }
+</style>

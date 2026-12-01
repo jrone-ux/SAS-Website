@@ -4,21 +4,25 @@
  * Bottom of most pages. H2 wrapped by the wide orbit ring, one line of copy, primary "Book a call" and the
  * secondary "Take the free assessment", over the floor glow. Atmosphere (§8): light beam from the top right,
  * particles and a radial glow — this and the hero are the only places DESIGN.md allows them.
- * Pages may pass their own `headline` and `copy`. `assessmentOnly` shows just "Take the free assessment" as the
- * primary button (Contact page "Free assessment band", where the visitor is already on the booking page).
+ * Pages may pass their own `overline`, `headline` and `copy`, and choose the buttons: `both` (default), `book`
+ * (just "Book a call", e.g. the /roles strategy-session band) or `assessment` (just "Take the free assessment" as
+ * the primary button, for /contact, where the visitor is already on the booking page). An optional `lead` slot
+ * sits above the overline (e.g. a small portrait of the person you'd be talking to).
  */
 interface Props {
   headline?: string;
   /** The 2–4 word phrase inside the headline that gets the gold shimmer (must appear in `headline`). */
   shimmer?: string;
   copy?: string;
-  assessmentOnly?: boolean;
+  overline?: string;
+  buttons?: 'both' | 'book' | 'assessment';
 }
 const {
   headline = 'Ready to hand off the work that’s slowing you down?',
   shimmer = 'slowing you down?',
   copy = 'Book a call. We’ll look at where your time goes and show you which role would take the most off your plate.',
-  assessmentOnly = false,
+  overline,
+  buttons = 'both',
 } = Astro.props;
 const assessmentUrl = 'https://go.strategic-assistant.com/leadmagnet-page';
 // A short headline stays on one line on phones, so the ring must not be stretched to wrap three lines.
@@ -53,6 +57,8 @@ const particles: [number, number, number, number, number][] = [
   </div>
 
   <div class="container cta__inner">
+    {Astro.slots.has('lead') && <div class="cta__lead reveal"><slot name="lead" /></div>}
+    {overline && <p class="cta__overline reveal">{overline}</p>}
     <div class="cta__title-wrap reveal">
       <svg class="cta__orbit" aria-hidden="true" viewBox="0 0 1000 300">
         <ellipse cx="500" cy="150" rx="480" ry="75" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1" vector-effect="non-scaling-stroke"></ellipse>
@@ -68,13 +74,14 @@ const particles: [number, number, number, number, number][] = [
 
     <div class="cta__buttons reveal">
       <span class="cta__floor" aria-hidden="true"></span>
-      {assessmentOnly ? (
+      {buttons === 'assessment' && (
         <a class="btn-primary" href={assessmentUrl}>Take the free assessment<span class="sheen" aria-hidden="true"></span></a>
-      ) : (
-        <Fragment>
-          <a class="btn-primary" href="/contact">Book a call<span class="sheen" aria-hidden="true"></span></a>
-          <a class="btn-ghost" href={assessmentUrl}>Take the free assessment<span aria-hidden="true">→</span><span class="sheen" aria-hidden="true"></span></a>
-        </Fragment>
+      )}
+      {buttons !== 'assessment' && (
+        <a class="btn-primary" href="/contact">Book a call<span class="sheen" aria-hidden="true"></span></a>
+      )}
+      {buttons === 'both' && (
+        <a class="btn-ghost" href={assessmentUrl}>Take the free assessment<span aria-hidden="true">→</span><span class="sheen" aria-hidden="true"></span></a>
       )}
     </div>
   </div>
@@ -160,7 +167,19 @@ const particles: [number, number, number, number, number][] = [
     flex-direction: column;
     align-items: center;
   }
-  .cta__title-wrap { position: relative; }
+  .cta__lead { margin-bottom: var(--space-6); }
+  .cta__overline {
+    margin-bottom: var(--space-5);
+    font: 500 13px/1.2 var(--font-display);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  /* Clear zone above and below the headline: the ring's lowest point (incl. its tilt) stays inside it, so it never
+     crosses the overline or the copy, whatever the headline's length. */
+  .cta__title-wrap { position: relative; padding-block: var(--space-7); }
+  /* A short headline is a single line on desktop: a narrower ring keeps its tilt clear of the copy. */
+  .cta--short .cta__orbit { width: 760px; }
 
   /* Wide orbit ring (§7.8), centred on the heading. It passes above and below the heading's lines and stays
      clear of the copy beneath (the copy is narrower than the ring's lowest point at that width). */
@@ -232,7 +251,9 @@ const particles: [number, number, number, number, number][] = [
     /* The heading is three lines here, taller than the ring: stretch the ring vertically so it still wraps
        around the heading (the stroke keeps its thickness). */
     .cta__orbit { width: 150vw; max-width: none; transform: translate(-50%, -50%) rotate(-6deg) scaleY(2.1); }
-    .cta--short .cta__orbit { transform: translate(-50%, -50%) rotate(-6deg); }
+    /* A short headline is one or two lines here: a lighter stretch still wraps it. */
+    .cta--short .cta__orbit { transform: translate(-50%, -50%) rotate(-6deg) scaleY(1.4); }
+    .cta__title-wrap { padding-block: var(--space-7); }
     .cta__beam { right: -120px; }
     .cta__radial { width: 760px; height: 620px; }
   }
