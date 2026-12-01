@@ -5,7 +5,7 @@ screenshots/
 
 # Media library (about 1 GB). The site uses its own copies in src/assets and public/.
 # Back this folder up with OneDrive or a drive instead of Git.
-assets/
+/assets/
 
 # Claude Code: reinstallable skills (see skills-lock.json) and personal settings
 .claude/skills/
