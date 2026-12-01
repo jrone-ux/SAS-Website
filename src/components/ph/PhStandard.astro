@@ -1,0 +1,169 @@
+---
+/**
+ * Why Filipino VAs §4 "Our standard" with §5 "Quote" folded in (content/site-content.md).
+ * Centred heading → the four standards as one typographic line of large figures (no boxes) → the three pillars as
+ * columns with a top rule → the training line → Ryan's quote as a large pull quote with his photo (DESIGN.md §7.11,
+ * a real quote from the content file) → the honest line as the closing statement.
+ * TODO(confirm): the "Under 5% annual turnover" figure (same open item as /why-sas).
+ */
+import { Image } from 'astro:assets';
+import SectionHeading from '../SectionHeading.astro';
+import ryan from '../../assets/why/ryan-angott-hero.jpg';
+
+const figures = [
+  { big: '250+', small: 'applicants per placement' },
+  { big: 'Top 1%', small: 'advance' },
+  { big: 'Under 5%', small: 'annual turnover' },
+  { big: 'Above-market', small: 'pay' },
+];
+const pillars = [
+  { title: 'Rigorous vetting', text: 'Multiple interviews, skills tests and a culture review before anyone meets a client.' },
+  { title: 'Above-market pay', text: 'People who are valued stay longer and do their best work, so we pay above market.' },
+  { title: 'Full accountability', text: 'Every Virtual Assistant has an Account Manager who tracks performance and coaches them.' },
+];
+---
+
+<section class="std section" aria-labelledby="std-title">
+  <div class="container">
+    <SectionHeading id="std-title" overline="Our standard" title="Ethically sourced. Properly trained. Fully accountable." />
+
+    <ul class="std__figures reveal">
+      {figures.map((f) => (
+        <li class="std__figure">
+          <span class="std__big">{f.big}</span>
+          <span class="std__small">{f.small}</span>
+        </li>
+      ))}
+    </ul>
+
+    <ul class="std__pillars">
+      {pillars.map((p, i) => (
+        <li class="std__pillar reveal" data-stagger={i}>
+          <h3 class="std__pillar-title">{p.title}</h3>
+          <p class="std__pillar-text">{p.text}</p>
+        </li>
+      ))}
+    </ul>
+
+    <p class="std__training reveal">Every Virtual Assistant completes structured onboarding, then ongoing training, AI upskilling and regular performance reviews.</p>
+
+    <figure class="std__quote reveal">
+      <svg class="std__mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 6C4.5 7 3 9.6 3 13v5h6v-6H5.6c.2-2 1.1-3.3 2.9-4zM18.5 6c-3 1-4.5 3.6-4.5 7v5h6v-6h-3.4c.2-2 1.1-3.3 2.9-4z" /></svg>
+      <blockquote class="std__quote-text">
+        <p>I expected to find hard workers. I found people deeply invested in their craft and committed to their clients’ success.</p>
+      </blockquote>
+      <figcaption class="std__by">
+        <Image src={ryan} width={96} alt="" class="std__avatar" loading="lazy" />
+        <span><span class="std__name">Ryan Angott</span><span class="std__role">President, Strategic Assistant Staffing</span></span>
+      </figcaption>
+    </figure>
+
+    <p class="std__honest reveal">If you’re looking for the cheapest option, we’re not it. If you want people who stay and grow with your business, we are.</p>
+  </div>
+</section>
+
+<style>
+  /* ---------- Figures: one line of large numbers, thin rules between ---------- */
+  .std__figures {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: var(--space-10);
+  }
+  .std__figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0 var(--space-4);
+    text-align: center;
+  }
+  .std__figure + .std__figure { border-left: 1px solid var(--white-10); }
+  .std__big {
+    white-space: nowrap;
+    font: 600 clamp(1.375rem, 2.6vw, 2.25rem)/1.05 var(--font-display);
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+  }
+  .std__small {
+    font: 400 var(--fs-card)/1.4 var(--font-body);
+    color: var(--text-muted);
+  }
+
+  /* ---------- Pillars ---------- */
+  .std__pillars {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-8);
+    margin-top: var(--space-11);
+  }
+  .std__pillar { padding-top: var(--space-5); border-top: 1px solid var(--white-16); }
+  .std__pillar-title {
+    font: 600 var(--fs-h3)/1.3 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+  .std__pillar-text {
+    margin-top: var(--space-3);
+    font: 400 var(--fs-body)/1.65 var(--font-body);
+    color: var(--text-body);
+  }
+  .std__training {
+    max-width: 60ch;
+    margin: var(--space-8) auto 0;
+    text-align: center;
+    font: 400 var(--fs-body)/1.65 var(--font-body);
+    color: var(--text-body);
+  }
+
+  /* ---------- Pull quote ---------- */
+  .std__quote {
+    max-width: 860px;
+    margin: var(--space-12) auto 0;
+    text-align: center;
+  }
+  .std__mark { width: 40px; height: 40px; margin-inline: auto; fill: var(--gold-text); }
+  .std__quote-text { margin: var(--space-5) 0 0; }
+  .std__quote-text p {
+    font: 500 clamp(1.5rem, 2.8vw, 2.125rem)/1.35 var(--font-display);
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+  .std__by {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: var(--space-7);
+    text-align: left;
+  }
+  .std__avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--white-16);
+    object-fit: cover;
+    object-position: 50% 8%;
+  }
+  .std__name { display: block; font: 600 15px/1.4 var(--font-body); color: var(--text-primary); }
+  .std__role { display: block; font: 400 var(--fs-caption)/1.5 var(--font-body); color: var(--text-muted); }
+
+  .std__honest {
+    max-width: 30ch;
+    margin: var(--space-12) auto 0;
+    text-align: center;
+    font: 600 clamp(1.25rem, 2.2vw, 1.625rem)/1.35 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--text-strong);
+    text-wrap: balance;
+  }
+
+  @media (max-width: 1023.98px) {
+    .std__pillars { gap: var(--space-6); }
+  }
+  @media (max-width: 767.98px) {
+    .std__figures { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-7); margin-top: var(--space-9); }
+    .std__figure + .std__figure:nth-child(3) { border-left: 0; }
+    .std__pillars { grid-template-columns: 1fr; margin-top: var(--space-10); }
+    .std__quote, .std__honest { margin-top: var(--space-10); }
+  }
+</style>

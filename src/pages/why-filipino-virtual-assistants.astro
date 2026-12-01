@@ -1,0 +1,53 @@
+---
+/**
+ * Why Filipino Virtual Assistants ( /why-filipino-virtual-assistants ), content/site-content.md.
+ * Order: hero → the talent market (five points + the map of talent hubs; "More than admin" folded into point 5) →
+ * our standard (with Ryan's quote) → the Account Manager advantage (with the Account Managers' photo) → closing call
+ * to action. 7 content sections become 5. No proof bar (SAS: only where needed). The Shella Lo spotlight was
+ * removed at SAS's request (2026-12-01).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import PhTalent from '../components/ph/PhTalent.astro';
+import PhStandard from '../components/ph/PhStandard.astro';
+import PhAccount from '../components/ph/PhAccount.astro';
+import CtaBand from '../components/CtaBand.astro';
+
+const site = 'https://strategic-assistant.com';
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+    { '@type': 'ListItem', position: 2, name: 'Why Filipino Virtual Assistants', item: `${site}/why-filipino-virtual-assistants` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Why Hire Filipino Virtual Assistants | SAS"
+  description="Strong English, US-aligned hours and AI-ready skills. See why the Philippines suits US businesses, and how SAS vets, pays and manages every Virtual Assistant."
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(breadcrumbs)} />
+
+  <PageHero
+    overline="Why the Philippines"
+    title="Why Filipino Virtual Assistants suit US businesses"
+    shimmer="suit US businesses"
+    lead="The Philippines isn’t a cost shortcut. It’s one of the most aligned talent markets for US companies: strong English, a US-style education system, and professionals who work your hours."
+  >
+    <a class="btn-primary" href="/contact">Book a call<span class="sheen" aria-hidden="true"></span></a>
+    <a class="btn-ghost" href="/roles">See the roles<span aria-hidden="true">→</span><span class="sheen" aria-hidden="true"></span></a>
+  </PageHero>
+
+  <PhTalent />
+  <PhStandard />
+  <PhAccount />
+
+  {/* TODO(confirm): "No upfront fees to start." A 2023 blog post mentions a one-time recruitment fee. */}
+  <CtaBand
+    headline="Your next team member is waiting. Let’s find them."
+    shimmer="Let’s find them."
+    copy="No upfront fees to start."
+  />
+</BaseLayout>

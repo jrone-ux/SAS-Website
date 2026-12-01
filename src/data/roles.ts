@@ -23,7 +23,8 @@ import booksPortrait from '../assets/roles/bookkeeping-portrait.jpg';
 export type IconName =
   | 'target' | 'send' | 'filter' | 'database' | 'trending' | 'calendar' | 'plane' | 'search' | 'checklist'
   | 'users' | 'file' | 'image' | 'video' | 'grid' | 'message' | 'chart' | 'megaphone' | 'inbox' | 'phoneOut'
-  | 'ticket' | 'check' | 'package' | 'scale' | 'receipt' | 'card' | 'wallet' | 'clock' | 'shield';
+  | 'ticket' | 'check' | 'package' | 'scale' | 'receipt' | 'card' | 'wallet' | 'clock' | 'shield'
+  | 'education' | 'monitor' | 'sparkles';
 
 export interface Price { value: string; period?: string; note: string }
 
