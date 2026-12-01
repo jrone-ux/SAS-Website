@@ -1,0 +1,125 @@
+---
+/**
+ * Proof bar (content/site-content.md "Sitewide parts → Proof bar"; DESIGN.md §16 row 3).
+ * Four numbers in a row, each with a short label. Used on Home, Why SAS and every role page.
+ * One standard glass card (§5.2) without hover lift (it isn't a link). No atmosphere, no gold.
+ */
+
+// TODO(confirm): the basis and an as-of date for each number (top 1%, 96% retention, 200+ clients, 7–10 days).
+const stats = [
+  { value: 'Top 1%', label: 'of applicants hired' },
+  { value: '96%', label: 'Virtual Assistant retention' },
+  { value: '200+', label: 'clients served' },
+  { value: '7–10 days', label: 'average match time' },
+];
+---
+
+<section class="proof" aria-labelledby="proof-title">
+  <div class="container">
+    <h2 id="proof-title" class="visually-hidden">SAS in numbers</h2>
+    <div class="proof__card reveal">
+      <ul class="proof__list">
+        {stats.map((s, i) => (
+          <li class="proof__item reveal" data-stagger={i}>
+            <span class="proof__value">
+              {/* Screen readers get the final figure; the visible copy counts up when the bar scrolls into view. */}
+              <span class="visually-hidden">{s.value}</span>
+              <span aria-hidden="true" data-count={s.value}>{s.value}</span>
+            </span>
+            <span class="proof__label">{s.label}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Count the numbers up from zero the first time the bar comes into view. Every number inside a value
+  // counts ("7–10 days" runs both ends). Skipped entirely under reduced motion; without JS the final
+  // figures are already in the HTML.
+  const els = document.querySelectorAll<HTMLElement>('[data-count]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (els.length && !reduce && 'IntersectionObserver' in window) {
+    const render = (el: HTMLElement, t: number) => {
+      el.textContent = (el.dataset.count ?? '').replace(/\d+/g, (n) => String(Math.round(Number(n) * t)));
+    };
+    els.forEach((el) => render(el, 0));
+    const run = (el: HTMLElement) => {
+      const start = performance.now();
+      const dur = 1600;
+      const step = (now: number) => {
+        const p = Math.min(1, (now - start) / dur);
+        render(el, 1 - Math.pow(1 - p, 3)); // ease-out cubic
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        els.forEach((el, i) => setTimeout(() => run(el), i * 120));
+      });
+    }, { threshold: 0.5 });
+    io.observe(document.querySelector('.proof__list')!);
+  }
+</script>
+
+<style>
+  .proof {
+    padding-bottom: var(--space-13);
+  }
+
+  /* Standard card recipe (§5.2): 1px gradient border around an opaque inner surface. */
+  .proof__card {
+    padding: 1px;
+    border-radius: var(--radius-card);
+    background: linear-gradient(160deg, var(--white-28), var(--white-03) 45%, var(--white-10));
+  }
+  .proof__list {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-radius: calc(var(--radius-card) - 1px);
+    background: linear-gradient(180deg, var(--surface-2), var(--surface-1));
+    box-shadow: inset 0 1px 0 var(--white-10), inset 0 0 40px var(--white-03);
+  }
+
+  .proof__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-8) var(--space-5);
+    text-align: center;
+  }
+  .proof__item + .proof__item { border-left: 1px solid var(--white-10); }
+
+  .proof__value {
+    font: 600 clamp(2rem, 3.4vw, 2.75rem)/1.1 var(--font-display);
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .proof__label {
+    font: 400 var(--fs-card)/1.5 var(--font-body);
+    color: var(--text-body);
+    max-width: 22ch;
+  }
+
+  /* 2 × 2 below 768px. */
+  @media (max-width: 767.98px) {
+    .proof { padding-bottom: var(--space-10); }
+    .proof__list { grid-template-columns: repeat(2, 1fr); }
+    .proof__item { padding: var(--space-7) var(--space-4); }
+    .proof__item + .proof__item { border-left: 0; }
+    .proof__item:nth-child(even) { border-left: 1px solid var(--white-10); }
+    .proof__item:nth-child(n + 3) { border-top: 1px solid var(--white-10); }
+    .proof__value { font-size: clamp(1.75rem, 7.5vw, 2rem); }
+  }
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .proof { padding-bottom: var(--space-11); }
+  }
+</style>

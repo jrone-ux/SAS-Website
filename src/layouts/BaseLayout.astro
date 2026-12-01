@@ -1,0 +1,146 @@
+---
+import '@fontsource/sora/latin-500.css';
+import '@fontsource/sora/latin-600.css';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+import sora600 from '@fontsource/sora/files/sora-latin-600-normal.woff2?url';
+import inter400 from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
+
+import Header from '../components/Header.astro';
+import PageBackdrop from '../components/PageBackdrop.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  /** SEO title tag (60 characters or fewer). */
+  title: string;
+  /** Meta description (155 characters or fewer). */
+  description: string;
+  /** Absolute or root-relative URL of a 1200×630 social image. */
+  ogImage?: string;
+}
+
+const { title, description, ogImage } = Astro.props;
+const site = Astro.site ?? new URL('https://strategic-assistant.com');
+// Canonical: no trailing slash except on the home page.
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const canonical = new URL(path, site).href;
+const ogImageUrl = ogImage ? new URL(ogImage, site).href : undefined;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // `js` lets scroll entrances start hidden. If the page's main script never runs (blocked, failed to load,
+      // or a very old browser), drop it shortly after load so nothing stays invisible.
+      document.documentElement.classList.add('js');
+      addEventListener('load', function () {
+        setTimeout(function () {
+          if (!document.documentElement.classList.contains('fx')) document.documentElement.classList.remove('js');
+        }, 1500);
+      });
+    </script>
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#070707" />
+
+    <link rel="preload" href={sora600} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={inter400} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Strategic Assistant Staffing" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="en_US" />
+    {/* TODO(confirm): 1200×630 branded social image per section of the site (audit, "Social sharing"). */}
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <PageBackdrop />
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      const root = document.documentElement;
+      const STAGGER = 120; // ms between siblings (DESIGN.md --stagger)
+
+      /* ---------- Scroll entrances (DESIGN.md §9) ----------
+         Start the moment an element is 40px into the viewport, whatever its size (a percentage threshold would
+         start tall blocks late, and never start blocks taller than the screen allows). Each element animates
+         once. Members of a [data-reveal-group] (e.g. a sideways-scrolling row) start together when the group
+         arrives, so cards off to the side are never left hidden. Large blocks fade without the blur: blurring a
+         large area is expensive to paint (DESIGN.md: filter only on small elements). */
+      const reveal = (el: HTMLElement) => {
+        el.style.transitionDelay = `${(Number(el.dataset.stagger) || 0) * STAGGER}ms`;
+        el.classList.add('is-visible');
+        el.addEventListener('transitionend', () => { el.style.transitionDelay = ''; }, { once: true });
+      };
+      const revealEls = [...document.querySelectorAll<HTMLElement>('.reveal')];
+      revealEls.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.width * r.height > 160000) el.classList.add('reveal--plain');
+      });
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            const el = e.target as HTMLElement;
+            if (el.hasAttribute('data-reveal-group')) el.querySelectorAll<HTMLElement>('.reveal').forEach(reveal);
+            else reveal(el);
+            io.unobserve(el);
+          });
+        }, { threshold: 0, rootMargin: '0px 0px -40px 0px' });
+        const groups = [...document.querySelectorAll<HTMLElement>('[data-reveal-group]')];
+        groups.forEach((g) => io.observe(g));
+        revealEls.filter((el) => !groups.some((g) => g.contains(el))).forEach((el) => io.observe(el));
+
+        // Pause ambient loops (beam, particles, orbit, shimmer) while their section is off-screen.
+        const ambient = new IntersectionObserver((entries) => {
+          entries.forEach((e) => e.target.classList.toggle('is-offscreen', !e.isIntersecting));
+        });
+        document.querySelectorAll('[data-ambient]').forEach((el) => ambient.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+      }
+
+      /* ---------- Image fade-in ----------
+         Images marked .img-fade fade in once decoded instead of popping in. Already-loaded images show at once.
+         On error the image is shown (its alt text stands in) and flagged, and its frame keeps its size. */
+      document.querySelectorAll<HTMLImageElement>('img.img-fade').forEach((img) => {
+        const done = (ok: boolean) => {
+          img.classList.add('is-loaded');
+          if (!ok) img.classList.add('is-failed');
+        };
+        if (img.complete) return done(img.naturalWidth > 0);
+        img.addEventListener('load', () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => done(true)), { once: true });
+        img.addEventListener('error', () => done(false), { once: true });
+      });
+
+      // Everything above is running: enable the effects that depend on it.
+      root.classList.add('fx');
+    </script>
+  </body>
+</html>
+
+<style>
+  main:focus { outline: none; }
+</style>

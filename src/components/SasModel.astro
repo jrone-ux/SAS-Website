@@ -1,0 +1,198 @@
+---
+/**
+ * Home §4 "The SAS model" (content/site-content.md; DESIGN.md §16).
+ * Two static cards joined by a "+" badge: Your Virtual Assistant, and Your Account Manager as the
+ * section's one featured card (§5.3, gold border). Then a text link to /why-sas. No atmosphere.
+ */
+import SectionHeading from './SectionHeading.astro';
+
+const team = [
+  {
+    title: 'Your Virtual Assistant',
+    intro: 'Selected for your role, trained in your systems, ready to own the work.',
+    points: [
+      'Chosen from 250+ applicants per role',
+      '40 hours of training in your tools and workflows',
+      'Works US business hours',
+      'Experienced in real business environments',
+    ],
+    // Lucide "laptop"
+    icon: '<path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/>',
+    featured: false,
+  },
+  {
+    title: 'Your Account Manager',
+    intro: 'The layer that separates SAS from hiring a freelancer.',
+    points: [
+      'KPI tracking and reporting',
+      'Daily alignment and end-of-day reports',
+      'Coaching and performance management',
+      'Process improvements focused on measurable results',
+    ],
+    // Lucide "trending-up"
+    icon: '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
+    featured: true,
+  },
+];
+
+const check = '<path d="M20 6 9 17l-5-5"/>';
+---
+
+<section class="model section" aria-labelledby="model-title">
+  <div class="container">
+    <SectionHeading
+      id="model-title"
+      overline="The SAS difference"
+      title="You don’t just get a Virtual Assistant. You get a two-person team."
+      class="model__heading"
+    >
+      <Fragment slot="title">You don’t just get a Virtual Assistant. You get a <span class="nowrap">two-person team.</span></Fragment>
+    </SectionHeading>
+
+    <div class="model__grid">
+      {team.map((m, i) => (
+        <Fragment>
+          {i === 1 && (
+            <span class="model__plus reveal" data-stagger="1" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+            </span>
+          )}
+          <article
+            class:list={['panel', 'reveal', { 'panel--featured': m.featured }]}
+            data-stagger={i * 2}
+            aria-labelledby={`model-card-${i}`}
+          >
+            <div class="panel__inner model__card">
+              <span class:list={['icon-tile', { 'icon-tile--featured': m.featured }]} aria-hidden="true">
+                <svg viewBox="0 0 24 24" set:html={m.icon} />
+              </span>
+              <h3 id={`model-card-${i}`} class:list={['model__title', { 'model__title--featured': m.featured }]}>{m.title}</h3>
+              <p class:list={['model__intro', { 'model__intro--featured': m.featured }]}>{m.intro}</p>
+              <ul class="model__points">
+                {m.points.map((pt) => (
+                  <li>
+                    <svg class:list={['model__check', { 'model__check--featured': m.featured }]} viewBox="0 0 24 24" aria-hidden="true" set:html={check} />
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        </Fragment>
+      ))}
+    </div>
+
+    <p class="model__more reveal">
+      <a class="btn-ghost" href="/why-sas">Why businesses choose SAS<span aria-hidden="true">→</span><span class="sheen" aria-hidden="true"></span></a>
+    </p>
+  </div>
+</section>
+
+<style>
+  /* Two sentences: let the heading run wider so each sentence gets its own line on desktop. */
+  .model__heading :global(.heading__title) { max-width: 30ch; }
+
+  .nowrap { white-space: nowrap; }
+
+  /* Desktop: both cards share four row tracks (icon, title, intro, list) through subgrid,
+     so the dividers and checklists line up even when one intro wraps to two lines. */
+  .model__grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-rows: repeat(4, auto);
+    column-gap: var(--space-5);
+    row-gap: 0;
+    margin-top: var(--space-10);
+  }
+  .model__grid > .panel {
+    grid-row: span 4;
+    display: grid;
+    grid-template-rows: subgrid;
+  }
+  .model__grid > .panel > .panel__inner {
+    grid-row: span 4;
+    display: grid;
+    grid-template-rows: subgrid;
+    align-content: start;
+  }
+  .model__plus { grid-row: 1 / 5; grid-column: 2; }
+  .model__card > .icon-tile { align-self: start; }
+
+  /* "+" between the two cards: Virtual Assistant + Account Manager = one team. */
+  .model__plus {
+    align-self: center;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--white-16);
+    background: linear-gradient(180deg, var(--surface-2), var(--surface-1));
+    box-shadow: inset 0 1px 0 var(--white-14);
+    color: var(--text-primary);
+    pointer-events: none;
+  }
+  .model__plus svg {
+    width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round;
+  }
+
+  .model__card { display: flex; flex-direction: column; padding: var(--space-8); }
+
+  .model__title {
+    margin-top: var(--space-6);
+    font: 600 var(--fs-h3)/1.3 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+  .model__title--featured { color: var(--gold-text); }
+
+  .model__intro {
+    margin-top: 10px;
+    font: 400 var(--fs-body)/1.6 var(--font-body);
+    color: var(--text-body);
+  }
+  .model__intro--featured { color: var(--text-featured); }
+
+  .model__points {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--white-10);
+  }
+  .model__points li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    font: 400 var(--fs-card)/1.6 var(--font-body);
+    color: var(--text-body);
+  }
+  .panel--featured .model__points li { color: var(--text-featured); }
+
+  .model__check {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    fill: none;
+    stroke: var(--text-nav);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .model__check--featured { stroke: var(--gold-text); }
+
+  .model__more { display: flex; justify-content: center; margin-top: var(--space-9); }
+
+  /* Below 768px: the cards stack and the "+" sits on the seam between them. */
+  @media (max-width: 767.98px) {
+    .model__grid { grid-template-columns: 1fr; grid-template-rows: none; gap: 0; margin-top: var(--space-9); }
+    .model__grid > .panel { grid-row: auto; display: block; }
+    .model__grid > .panel > .panel__inner { grid-row: auto; display: flex; }
+    .model__plus { grid-row: auto; grid-column: auto; position: relative; z-index: 1; justify-self: center; margin: -12px 0; }
+    .model__card { padding: var(--space-6); }
+  }
+  @media (max-width: 479.98px) {
+    .model__more .btn-ghost { width: 100%; max-width: 360px; }
+  }
+</style>

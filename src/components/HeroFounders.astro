@@ -1,0 +1,367 @@
+---
+/**
+ * Homepage hero (DESIGN.md §7.7): founders photo fading into black, the SAS
+ * logo over the fade with the small orbit ring (§7.8), uppercase H1, tagline
+ * with one gold shimmer phrase (§7.9), lead, two CTAs over the floor glow.
+ * Atmosphere behind it: light beam, particles and radial glow (§8).
+ */
+import { Picture } from 'astro:assets';
+import founders from '../assets/sas-founders.png';
+import logo from '../assets/sas-logo.png';
+
+// Fixed particle layout (≤ 16 per section, §8): left %, top %, size px, duration s, delay s.
+const particles: [number, number, number, number, number][] = [
+  [8, 22, 2, 7, -1.2], [14, 61, 3, 9, -4.1], [22, 9, 2, 6, -2.6], [31, 74, 2, 8, -5.3],
+  [38, 34, 2, 5, -0.4], [44, 6, 3, 7, -3.7], [57, 79, 2, 9, -6.2], [63, 18, 2, 6, -1.9],
+  [71, 52, 3, 8, -4.8], [79, 11, 2, 7, -2.2], [84, 67, 2, 5, -3.1], [91, 29, 3, 9, -5.9],
+  [95, 84, 2, 6, -0.9], [4, 88, 2, 8, -6.8],
+];
+---
+
+<section class="hero" aria-labelledby="hero-title" data-ambient>
+  <div class="hero__atmos" aria-hidden="true">
+    <div class="hero__radial"></div>
+    <div class="beam">
+      <div class="beam__soft"></div>
+      <div class="beam__core"></div>
+    </div>
+    {particles.map(([x, y, s, d, delay]) => (
+      <span
+        class="particle"
+        style={`left:${x}%;top:${y}%;width:${s}px;height:${s}px;animation-duration:${d}s;animation-delay:${delay}s`}
+      ></span>
+    ))}
+  </div>
+
+  <div class="container hero__inner">
+    <div class="hero__photo scroll-linked">
+      <Picture
+        src={founders}
+        formats={['avif', 'webp']}
+        fallbackFormat="webp"
+        alt="Strategic Assistant Staffing co-founders Rhezamay Rivera, Ryan Angott, Regine Regencia and Reyshan Regencia in black SAS polo shirts"
+        widths={[560, 760, 1040, 1128]}
+        sizes="(min-width: 1680px) 1128px, (min-width: 1088px) 1040px, calc(100vw - 48px)"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+        class="hero__photo-img"
+      />
+      {/* Original group cut-out (1128px wide). A rebuilt 2256px version from the shoot is in _source-files/originals/sas-founders-rebuilt-2256.png. */}
+    </div>
+
+    <div class="hero__mark">
+      <svg class="orbit orbit--logo" aria-hidden="true" viewBox="0 0 420 120">
+        <ellipse cx="210" cy="60" rx="200" ry="34" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1"></ellipse>
+        <ellipse class="orbit__comet" cx="210" cy="60" rx="200" ry="34" fill="none"
+                 stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-dasharray="90 741"></ellipse>
+      </svg>
+      <Picture src={logo} alt="" formats={['avif', 'webp']} fallbackFormat="webp" height={104} densities={[1, 2]} loading="eager" class="hero__logo" />
+    </div>
+
+    <h1 id="hero-title" class="hero__title rise">Strategic Assistant Staffing</h1>
+    <p class="hero__tagline rise">Scale your business without <span class="gold-text">scaling your stress.</span></p>
+    <p class="hero__lead rise">
+      A skilled Filipino Virtual Assistant trained in your systems, plus a dedicated Account Manager who keeps the work on track.
+    </p>
+
+    <div class="hero__ctas rise">
+      <span class="floor-glow" aria-hidden="true"></span>
+      <a class="btn-primary" href="/contact">Book a call<span class="sheen" aria-hidden="true"></span></a>
+      <a class="btn-ghost" href="/how-it-works">See how it works<span aria-hidden="true">→</span><span class="sheen" aria-hidden="true"></span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    padding-bottom: var(--space-11);
+    text-align: center;
+    /* Clip sideways only: the floor glow is wider than a 320px phone, but the atmosphere must still reach up behind the nav. */
+    overflow-x: clip;
+  }
+
+  /* ---------- Atmosphere (§8): extends up behind the boxless header ---------- */
+  .hero__atmos {
+    position: absolute;
+    z-index: -1;
+    inset: -120px 0 0 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .hero__radial {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: 1100px;
+    height: 760px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, var(--white-06), transparent);
+  }
+
+  /* Light beam from the top right, rotated 34°. Opacity pulses .45 → 1 over 7s. */
+  .beam {
+    position: absolute;
+    top: -260px;
+    right: -3%;
+    width: 260px;
+    height: 1500px;
+    transform: rotate(34deg);
+    transform-origin: top center;
+    animation: beam-pulse 7s ease-in-out infinite alternate;
+  }
+  .beam__soft,
+  .beam__core {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .beam__soft {
+    width: 260px;
+    background: linear-gradient(180deg, transparent 0%, var(--white-18) 45%, transparent 85%);
+    filter: blur(36px);
+  }
+  .beam__core {
+    width: 34px;
+    /* Bright near the top, gone before it reaches the faces (matches the reference). */
+    background: linear-gradient(180deg, transparent 8%, rgba(255,255,255,.65) 24%, transparent 44%);
+    filter: blur(10px);
+  }
+  @keyframes beam-pulse { from { opacity: .45; } to { opacity: 1; } }
+
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--text-primary);
+    box-shadow: 0 0 6px 1px rgba(255,255,255,.75);
+    opacity: .15;
+    animation-name: twinkle;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: .15; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(-12px); }
+  }
+
+  /* ---------- Content column ---------- */
+  /* Photo width adapts to the screen's width AND height. On short laptop screens it shrinks just enough for
+     the CTAs to land in the first screen; the floor stops it getting too small on very short windows.
+     2.34 = photo aspect (1128/673 ≈ 1.676) ÷ the share of the photo height that adds to the hero (≈ .716),
+     and --hero-chrome is the height of everything else (nav, logo overlap, H1, tagline, lead, CTAs). */
+  .hero__inner {
+    --photo-max: 1040px;
+    --photo-min: 520px;
+    --hero-chrome: 528px;
+    --photo-w: min(100%, var(--photo-max), max(var(--photo-min), (100svh - var(--hero-chrome)) * 2.34));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Founders photo: LCP element. No entrance animation, never starts at opacity 0. */
+  .hero__photo {
+    position: relative;
+    width: 100%;
+    max-width: var(--photo-w);
+    margin-top: 28px;
+  }
+  .hero__photo::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 44%;
+    width: 960px;
+    max-width: 100vw;
+    height: 560px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, rgba(255,255,255,.11), transparent);
+    pointer-events: none;
+  }
+  .hero__photo-img {
+    width: 100%;
+    height: auto;
+    -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 93%);
+    mask-image: linear-gradient(to bottom, #000 50%, transparent 93%);
+    /* 10% larger than its layout box. Scaled from the crossed arms (where the logo sits), so the logo still
+       lands on them and nothing below the photo moves; nudged down 16px so heads keep clear of the nav.
+       Purely visual: layout and text are unaffected. */
+    transform: translateY(16px) scale(1.1);
+    transform-origin: 50% 80%;
+    pointer-events: none;
+  }
+
+  /* Logo pulled up over the fade, with a dark scrim and the small orbit ring. */
+  /* Logo pulled up by a fixed share of the photo size (176px at the full 1040px), so it always lands on the
+     crossed arms. Percentages in margins resolve against the same width as the photo's 100%. */
+  .hero__mark {
+    position: relative;
+    margin-top: calc(var(--photo-w) * -0.169);
+  }
+  .hero__mark::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 50%;
+    width: 320px;
+    height: 220px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 75%, transparent), transparent);
+    pointer-events: none;
+  }
+  .hero__logo {
+    position: relative;
+    height: 104px;
+    width: auto;
+    filter: drop-shadow(0 0 22px rgba(255,255,255,.22)) drop-shadow(0 14px 24px rgba(0,0,0,.6));
+    animation: logo-bob 6s ease-in-out infinite;
+  }
+  @keyframes logo-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .orbit--logo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 420px;
+    max-width: none;
+    height: auto;
+    transform: translate(-50%, -38%) rotate(-6deg);
+    filter: drop-shadow(0 0 5px rgba(255,255,255,.85));
+    pointer-events: none;
+    overflow: visible;
+  }
+  .orbit--logo .orbit__comet { animation: orbit-logo 9s linear infinite; }
+  @keyframes orbit-logo { to { stroke-dashoffset: -831; } }
+
+  /* ---------- Type ---------- */
+  .hero__title {
+    margin-top: 30px;
+    font: 600 clamp(2rem, 4.4vw, 3.5rem)/1.1 var(--font-display);
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+  .hero__tagline {
+    margin-top: 14px;
+    font: 500 clamp(1.25rem, 2.2vw, 1.65rem)/1.3 var(--font-display);
+    letter-spacing: -.01em;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+  .hero__lead {
+    max-width: 620px;
+    margin-top: var(--space-4);
+    font: 400 var(--fs-lead)/1.6 var(--font-body);
+    color: var(--text-body);
+    text-wrap: pretty;
+  }
+
+  /* ---------- CTAs + floor glow ---------- */
+  .hero__ctas {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 36px;
+  }
+  .floor-glow {
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 100%;
+    width: 560px;
+    height: 120px;
+    margin-left: -280px;
+    margin-top: -36px;
+    background: radial-gradient(closest-side, rgba(255,255,255,.20), transparent);
+    filter: blur(12px);
+    pointer-events: none;
+    animation: floor 5s ease-in-out infinite alternate;
+  }
+  @keyframes floor {
+    from { opacity: .6; transform: scale(1); }
+    to { opacity: 1; transform: scale(1.08); }
+  }
+
+  /* Text entrance: transform only, so nothing (and not the LCP) starts hidden (§9). */
+  .rise { animation: rise 700ms var(--ease-out) both; }
+  .hero__tagline.rise { animation-delay: 120ms; }
+  .hero__lead.rise { animation-delay: 240ms; }
+  .hero__ctas.rise { animation-delay: 360ms; }
+  @keyframes rise { from { transform: translateY(16px); } }
+
+  /* Scroll: as the page moves on, the founders photo eases back (slightly smaller, dimmer). The photo
+     starts at its full state, so Largest Contentful Paint is unaffected; the text does not move. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hero__photo {
+        animation: hero-recede linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 85vh;
+      }
+      @keyframes hero-recede {
+        to { transform: scale(.94); opacity: .35; }
+      }
+    }
+  }
+
+  /* ---------- Responsive ---------- */
+  /* Large monitors: let the photo reach its native 1128px width (the page container widens to match in global.css). */
+  @media (min-width: 1680px) {
+    .hero__inner { --photo-max: 1128px; }
+  }
+  /* Short laptop screens (e.g. 1280×720, 1366×768, 1536×864, 1440×900): tighten the vertical rhythm a little. */
+  @media (min-width: 768px) and (max-height: 900px) {
+    .hero__inner { --hero-chrome: 470px; }
+    .hero__photo { margin-top: 12px; }
+    .hero__logo { height: 88px; }
+    .orbit--logo { width: 360px; }
+    .hero__title { margin-top: 22px; }
+    .hero__tagline { margin-top: 10px; }
+    .hero__lead { margin-top: 12px; }
+    .hero__ctas { margin-top: 28px; }
+  }
+  @media (max-width: 1023.98px) {
+    .hero { padding-bottom: var(--space-10); }
+  }
+  @media (max-width: 767.98px) {
+    .hero { padding-bottom: var(--space-9); }
+    /* Phones and small tablets: the photo is simply full width (scrolling is expected here). */
+    .hero__inner { --photo-w: 100%; }
+    .hero__mark { margin-top: calc(var(--photo-w) * -0.2); }
+    .hero__logo { height: 72px; }
+    .orbit--logo { width: 300px; }
+    .hero__radial { width: 760px; height: 620px; }
+    .beam { right: -150px; }
+  }
+  @media (max-width: 479.98px) {
+    .hero__photo { aspect-ratio: 4 / 3; }
+    /* 4:3 crop box: 110px at 343px wide, scaling down so the logo stays off faces on 320px phones. */
+    .hero__mark { margin-top: calc(var(--photo-w) * -0.32); }
+    .hero__logo { height: clamp(56px, 18vw, 72px); }
+    .orbit--logo { width: min(300px, 86vw); }
+    .hero__photo-img {
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      /* The crop cuts through the photo's edges, so fade the sides into the page as well as the bottom. */
+      -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 93%), linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(to bottom, #000 50%, transparent 93%), linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+      mask-composite: intersect;
+    }
+    .hero__ctas { flex-direction: column; align-items: stretch; width: 100%; max-width: 360px; }
+    .floor-glow { width: 340px; margin-left: -170px; }
+  }
+</style>

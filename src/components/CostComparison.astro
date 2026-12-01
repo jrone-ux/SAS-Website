@@ -1,0 +1,338 @@
+---
+/**
+ * Home §7 "Cost comparison" (content/site-content.md).
+ * Left: a standing SAS team member (shoot frame _MG_4041, background removed) in front of slow orbit
+ * rings — the logo's swoosh as a motion background — kept in view (sticky) while the table scrolls past
+ * on desktop. Right: heading block, the US-vs-SAS table, what's included, and the footnote.
+ * Phones: a waist-up crop of the portrait above the content, and the table becomes one card per role.
+ * Motion is CSS only, white only, decorative (aria-hidden), paused off-screen via data-ambient, and
+ * switched off under prefers-reduced-motion.
+ */
+// TODO(confirm): who this team member is (shoot frame _MG_4041) and that he's happy to appear on the homepage.
+// TODO(confirm): the source of the US loaded-cost figures, and the Bookkeeping row (the Bookkeeping page
+// uses $70,000–$85,000 and its own pricing).
+import { Picture } from 'astro:assets';
+import SectionHeading from './SectionHeading.astro';
+import portrait from '../assets/cost-portrait.png';
+
+const rows = [
+  { role: 'Customer service', us: '~$72,000–$78,000', sas: '$28,920', saving: '$43,000–$49,000' },
+  { role: 'Business development and lead generation', us: '~$84,500–$90,000', sas: '$28,920', saving: '$55,000–$61,000' },
+  { role: 'Executive assistant', us: '~$84,500+', sas: '$28,920', saving: '$55,000+' },
+  { role: 'Marketing and social media', us: '~$66,000–$72,000', sas: '$28,920', saving: '$37,000–$43,000' },
+  { role: 'Bookkeeping', us: '~$65,000–$75,000', sas: '$28,920', saving: '$36,000–$46,000' },
+];
+
+const included = [
+  'Dedicated Virtual Assistant',
+  'Account Manager for oversight and accountability',
+  'Recruitment and vetting',
+  'Training and onboarding',
+  'Workflow and system setup',
+  'Performance monitoring and reporting',
+  'Ongoing support and a replacement guarantee',
+];
+
+// Twinkling particles behind the portrait: left %, top %, size px, duration s, delay s.
+const particles: [number, number, number, number, number][] = [
+  [12, 18, 2, 7, -1.1], [84, 12, 3, 8, -3.4], [8, 52, 2, 6, -2.2], [90, 46, 2, 9, -5.1],
+  [22, 78, 3, 7, -0.6], [78, 72, 2, 6, -4.2], [50, 6, 2, 8, -2.9], [62, 30, 2, 5, -1.7],
+];
+---
+
+<section class="cost section" aria-labelledby="cost-title" data-ambient>
+  <div class="container cost__grid">
+    <div class="cost__figure reveal">
+      <div class="cost__stage">
+        <div class="cost__glow" aria-hidden="true"></div>
+        <svg class="rings" viewBox="0 0 440 440" aria-hidden="true">
+          <g class="rings__tilt">
+            <circle class="rings__track" cx="220" cy="220" r="210" />
+            <circle class="rings__track" cx="220" cy="220" r="160" />
+            <circle class="rings__track" cx="220" cy="220" r="110" />
+            <circle class="rings__comet rings__comet--a" cx="220" cy="220" r="210" pathLength="100" />
+            <circle class="rings__comet rings__comet--b" cx="220" cy="220" r="160" pathLength="100" />
+            <circle class="rings__comet rings__comet--c" cx="220" cy="220" r="110" pathLength="100" />
+          </g>
+        </svg>
+        {particles.map(([x, y, s, d, delay]) => (
+          <span
+            class="cost__particle"
+            aria-hidden="true"
+            style={`left:${x}%;top:${y}%;width:${s}px;height:${s}px;animation-duration:${d}s;animation-delay:${delay}s`}
+          ></span>
+        ))}
+        <Picture
+          src={portrait}
+          formats={['avif', 'webp']}
+          fallbackFormat="webp"
+          alt="A smiling member of the SAS team in a black SAS polo shirt, arms crossed"
+          widths={[320, 480, 640, 860, 1080]}
+          sizes="(min-width: 1024px) 400px, 320px"
+          loading="lazy"
+          decoding="async"
+          class="cost__img img-fade"
+        />
+      </div>
+    </div>
+
+    <div class="cost__content">
+      <SectionHeading
+        id="cost-title"
+        align="left"
+        overline="2026 cost comparison"
+        title="What a US hire costs compared with SAS."
+        lead="A full-time SAS Virtual Assistant with an Account Manager costs $28,920 a year, all-in. Here’s how that compares with the loaded cost of a US hire."
+      />
+
+      <div class="panel cost__table-wrap reveal">
+        <div class="panel__inner cost__table-inner">
+          <table class="cost__table">
+            <caption class="visually-hidden">Yearly cost of a US hire compared with SAS, by role</caption>
+            <thead>
+              <tr>
+                <th scope="col">Role</th>
+                <th scope="col">US loaded cost per year</th>
+                <th scope="col" class="is-sas">SAS all-in per year</th>
+                <th scope="col">Annual saving</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr>
+                  <th scope="row">{r.role}</th>
+                  <td data-label="US loaded cost per year">{r.us}</td>
+                  <td data-label="SAS all-in per year" class="is-sas">{r.sas}</td>
+                  <td data-label="Annual saving" class="is-saving">{r.saving}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="cost__included reveal">
+        <h3 class="cost__included-title">What’s included</h3>
+        <ul class="cost__chips">
+          {included.map((item) => (
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <p class="cost__note">US loaded cost includes salary, payroll taxes, benefits and overhead.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cost__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: var(--space-10);
+    align-items: start;
+  }
+
+  /* ---------- Portrait + motion background ---------- */
+  .cost__figure {
+    position: sticky;
+    top: 96px;
+  }
+  .cost__stage {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    justify-content: center;
+  }
+  .cost__glow {
+    position: absolute;
+    z-index: -2;
+    left: 50%;
+    top: 30%;
+    width: 130%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, rgba(255,255,255,.11), transparent);
+    pointer-events: none;
+  }
+
+  /* Orbit rings centred behind head and shoulders, tilted like the logo swoosh. */
+  .rings {
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 26%;
+    width: 118%;
+    max-width: none;
+    transform: translate(-50%, -50%);
+    overflow: visible;
+    pointer-events: none;
+  }
+  .rings__tilt { transform: rotate(-12deg) scale(1, .92); transform-origin: 220px 220px; }
+  .rings__track { fill: none; stroke: var(--white-10); stroke-width: 1; }
+  .rings__comet {
+    fill: none;
+    stroke: #FFFFFF;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 14 86;
+    filter: drop-shadow(0 0 5px rgba(255,255,255,.85));
+    animation: ring-run linear infinite;
+  }
+  .rings__comet--a { animation-duration: 16s; }
+  .rings__comet--b { animation-duration: 12s; animation-direction: reverse; stroke-dasharray: 10 90; }
+  .rings__comet--c { animation-duration: 9s; stroke-dasharray: 18 82; opacity: .7; }
+  @keyframes ring-run { to { stroke-dashoffset: -100; } }
+
+  .cost__particle {
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--text-primary);
+    box-shadow: 0 0 6px 1px rgba(255,255,255,.75);
+    opacity: .15;
+    pointer-events: none;
+    animation-name: cost-twinkle;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  @keyframes cost-twinkle {
+    0%, 100% { opacity: .15; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(-12px); }
+  }
+
+  .cost__img {
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 98%);
+    mask-image: linear-gradient(to bottom, #000 72%, transparent 98%);
+  }
+
+  /* ---------- Table ---------- */
+  .cost__content :global(.heading__title) { max-width: 18ch; }
+  .cost__table-wrap { margin-top: var(--space-8); }
+  .cost__table-inner { padding: var(--space-2) var(--space-6); }
+
+  .cost__table {
+    width: 100%;
+    border-collapse: collapse;
+    font: 400 var(--fs-card)/1.45 var(--font-body);
+    font-variant-numeric: tabular-nums;
+  }
+  .cost__table th,
+  .cost__table td {
+    padding: var(--space-4) var(--space-3);
+    text-align: left;
+    vertical-align: top;
+  }
+  .cost__table thead th {
+    padding-top: var(--space-5);
+    font: 500 var(--fs-caption)/1.35 var(--font-body);
+    letter-spacing: .02em;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--white-10);
+  }
+  .cost__table tbody tr + tr > * { border-top: 1px solid var(--white-07); }
+  .cost__table tbody th { font-weight: 500; color: var(--text-strong); }
+  .cost__table td { color: var(--text-body); white-space: nowrap; }
+  /* The SAS column reads as one lit band, and the saving is the figure to take away. */
+  .cost__table .is-sas { background: var(--white-03); color: var(--text-primary); }
+  .cost__table thead .is-sas { color: var(--text-strong); }
+  .cost__table .is-saving { color: var(--text-primary); font-weight: 600; }
+
+  /* ---------- What's included ---------- */
+  .cost__included { margin-top: var(--space-8); }
+  .cost__included-title {
+    font: 600 var(--fs-h3)/1.3 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+  .cost__chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+  .cost__chips li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 12px 16px;
+    border: 1px solid var(--white-10);
+    border-radius: 14px;
+    background: linear-gradient(180deg, var(--white-06), var(--white-02));
+    font: 400 var(--fs-card)/1.3 var(--font-body);
+    color: var(--text-strong);
+  }
+  .cost__chips svg {
+    width: 16px; height: 16px; flex: none;
+    fill: none; stroke: var(--gold-text); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  .cost__note {
+    margin-top: var(--space-6);
+    font: 400 var(--fs-caption)/1.5 var(--font-body);
+    color: var(--text-muted);
+  }
+
+  /* ---------- Narrow desktops: tighter table ---------- */
+  @media (max-width: 1279.98px) {
+    .cost__grid { gap: var(--space-8); }
+    .cost__table-inner { padding: var(--space-2) var(--space-4); }
+    .cost__table th, .cost__table td { padding: var(--space-4) var(--space-2); }
+  }
+
+  /* ---------- Tablet and phones: portrait on top (waist up), content below ---------- */
+  @media (max-width: 1023.98px) {
+    .cost__grid { grid-template-columns: 1fr; gap: var(--space-6); }
+    .cost__figure { position: relative; top: auto; }
+    .cost__stage { height: 380px; overflow: clip; }
+    .cost__img {
+      width: auto;
+      height: 640px;
+      max-width: none;
+      -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 58%);
+      mask-image: linear-gradient(to bottom, #000 40%, transparent 58%);
+    }
+    .rings { width: 440px; top: 34%; }
+    .cost__glow { width: 520px; top: 36%; }
+  }
+
+  /* Phones: the table becomes one card per role. */
+  @media (max-width: 767.98px) {
+    .cost__stage { height: 320px; }
+    .cost__img { height: 540px; }
+    .rings { width: 360px; }
+    .cost__table-inner { padding: 0; background: none; box-shadow: none; }
+    .cost__table-wrap { padding: 0; background: none; }
+    .cost__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .cost__table, .cost__table tbody, .cost__table tr, .cost__table th, .cost__table td { display: block; }
+    .cost__table tbody { display: grid; gap: var(--space-3); }
+    .cost__table tbody tr {
+      padding: var(--space-5);
+      border: 1px solid var(--white-12);
+      border-radius: 18px;
+      background: linear-gradient(180deg, var(--surface-2), var(--surface-1));
+      box-shadow: inset 0 1px 0 var(--white-10);
+    }
+    .cost__table tbody tr + tr > * { border-top: 0; }
+    .cost__table tbody th { padding: 0 0 var(--space-3); font: 600 var(--fs-body)/1.35 var(--font-display); color: var(--text-primary); }
+    .cost__table td {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding: var(--space-2) 0;
+      align-items: baseline;
+      white-space: nowrap;
+      border-top: 1px solid var(--white-07);
+    }
+    /* The label wraps if it must; the figure never breaks. */
+    .cost__table td::before { content: attr(data-label); flex: 1 1 auto; min-width: 0; white-space: normal; color: var(--text-muted); font-weight: 400; }
+    .cost__chips { grid-template-columns: 1fr; }
+    .cost__table .is-sas { background: none; }
+  }
+</style>

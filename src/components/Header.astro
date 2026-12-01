@@ -1,0 +1,428 @@
+---
+/**
+ * Site header (DESIGN.md §7.1): no box. Logo + wordmark, centre links with
+ * dropdowns, small gold "Book a call". Below 1024px the links move into a
+ * glass sheet opened by a 44×44 menu button.
+ */
+import { Picture } from 'astro:assets';
+import logo from '../assets/sas-logo.png';
+
+type Link = { label: string; href: string };
+type NavItem = { label: string; href?: string; children?: Link[] };
+
+const nav: NavItem[] = [
+  {
+    label: 'Roles',
+    children: [
+      { label: 'Sales & Business Development', href: '/roles/sales-business-development' },
+      { label: 'Executive Assistant', href: '/roles/executive-assistant' },
+      { label: 'Marketing & Social Media', href: '/roles/marketing-social-media' },
+      { label: 'Customer Service', href: '/roles/customer-service' },
+      { label: 'Bookkeeping', href: '/roles/bookkeeping' },
+      { label: 'All roles', href: '/roles' },
+    ],
+  },
+  { label: 'How It Works', href: '/how-it-works' },
+  {
+    label: 'Why SAS',
+    children: [
+      { label: 'Why SAS', href: '/why-sas' },
+      { label: 'Why Filipino Virtual Assistants', href: '/why-filipino-virtual-assistants' },
+    ],
+  },
+  { label: 'Clients', href: '/clients' },
+  {
+    label: 'About',
+    children: [
+      { label: 'Our Story', href: '/our-story' },
+      { label: 'Careers', href: '/careers' },
+      { label: 'Blog', href: '/blog' },
+    ],
+  },
+];
+
+const current = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isCurrent = (href: string) => href === current;
+const groupIsCurrent = (item: NavItem) => item.children?.some((c) => isCurrent(c.href)) ?? false;
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+---
+
+<header class="site-header">
+  <div class="container nav-bar">
+    <a class="brand" href="/">
+      <Picture src={logo} alt="SAS" formats={['avif', 'webp']} fallbackFormat="webp" height={46} densities={[1, 2]} class="brand__logo" loading="eager" />
+      <span class="brand__wordmark">Strategic Assistant Staffing</span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="Main">
+      <ul class="nav-list">
+        {nav.map((item) => (
+          <li class="nav-item" data-dropdown={item.children ? '' : undefined}>
+            {item.children ? (
+              <>
+                <button
+                  type="button"
+                  class:list={['nav-link', 'nav-trigger', { 'is-current': groupIsCurrent(item) }]}
+                  aria-expanded="false"
+                  aria-controls={`dd-${slug(item.label)}`}
+                >
+                  {item.label}
+                  <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24" width="12" height="12">
+                    <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+                <ul class="dropdown" id={`dd-${slug(item.label)}`}>
+                  {item.children.map((c) => (
+                    <li>
+                      <a class="dropdown__link" href={c.href} aria-current={isCurrent(c.href) ? 'page' : undefined}>
+                        {c.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <a class="nav-link" href={item.href} aria-current={isCurrent(item.href!) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="nav-actions">
+      <a class="btn-primary btn-primary--sm" href="/contact">Book a call<span class="sheen" aria-hidden="true"></span></a>
+      <button
+        type="button"
+        class="menu-btn"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <svg class="menu-btn__icon menu-btn__icon--open" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
+          <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+        <svg class="menu-btn__icon menu-btn__icon--close" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
+          <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="container mobile-wrap">
+    <nav class="mobile-sheet" id="mobile-menu" aria-label="Main (mobile)">
+      {nav.map((item) =>
+        item.children ? (
+          <div class="mobile-group">
+            <p class="mobile-group__title">{item.label}</p>
+            <ul>
+              {item.children.map((c) => (
+                <li>
+                  <a class="mobile-link" href={c.href} aria-current={isCurrent(c.href) ? 'page' : undefined}>{c.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <a class="mobile-link mobile-link--top" href={item.href} aria-current={isCurrent(item.href!) ? 'page' : undefined}>
+            {item.label}
+          </a>
+        )
+      )}
+    </nav>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('.site-header');
+
+  if (header) {
+    /* ---------- Desktop dropdowns ---------- */
+    const items = Array.from(header.querySelectorAll<HTMLElement>('[data-dropdown]'));
+
+    const setOpen = (item: HTMLElement, open: boolean) => {
+      const trigger = item.querySelector<HTMLButtonElement>('.nav-trigger');
+      trigger?.setAttribute('aria-expanded', String(open));
+      item.classList.toggle('is-open', open);
+    };
+    const closeAll = (except?: HTMLElement) => items.forEach((i) => i !== except && setOpen(i, false));
+
+    items.forEach((item) => {
+      const trigger = item.querySelector<HTMLButtonElement>('.nav-trigger')!;
+      const links = () => Array.from(item.querySelectorAll<HTMLAnchorElement>('.dropdown__link'));
+
+      trigger.addEventListener('click', () => {
+        const open = trigger.getAttribute('aria-expanded') !== 'true';
+        closeAll(item);
+        setOpen(item, open);
+      });
+
+      // ArrowDown on the trigger opens the menu and moves into it.
+      trigger.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          closeAll(item);
+          setOpen(item, true);
+          links()[0]?.focus();
+        }
+      });
+
+      item.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && item.classList.contains('is-open')) {
+          setOpen(item, false);
+          trigger.focus();
+          return;
+        }
+        const list = links();
+        const idx = list.indexOf(document.activeElement as HTMLAnchorElement);
+        if (idx === -1) return;
+        if (e.key === 'ArrowDown') { e.preventDefault(); list[(idx + 1) % list.length].focus(); }
+        if (e.key === 'ArrowUp') { e.preventDefault(); list[(idx - 1 + list.length) % list.length].focus(); }
+      });
+
+      // Close when keyboard focus leaves the item.
+      item.addEventListener('focusout', (e) => {
+        if (!item.contains(e.relatedTarget as Node | null)) setOpen(item, false);
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!(e.target as Element).closest('[data-dropdown]')) closeAll();
+    });
+
+    /* ---------- Mobile menu ---------- */
+    const menuBtn = header.querySelector<HTMLButtonElement>('.menu-btn')!;
+    const sheet = header.querySelector<HTMLElement>('#mobile-menu')!;
+
+    const setMenu = (open: boolean, returnFocus = true) => {
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      header.classList.toggle('menu-open', open);
+      if (open) sheet.querySelector<HTMLAnchorElement>('a')?.focus();
+      else if (returnFocus) menuBtn.focus();
+    };
+
+    menuBtn.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && header.classList.contains('menu-open')) setMenu(false);
+    });
+    document.addEventListener('click', (e) => {
+      const t = e.target as Element;
+      if (header.classList.contains('menu-open') && !t.closest('#mobile-menu') && !t.closest('.menu-btn')) {
+        setMenu(false, false);
+      }
+    });
+    // Close if focus tabs out of the sheet and button.
+    sheet.addEventListener('focusout', (e) => {
+      const next = e.relatedTarget as Node | null;
+      if (next && !sheet.contains(next) && next !== menuBtn) setMenu(false, false);
+    });
+    // Reset when resizing up to the desktop layout.
+    matchMedia('(min-width: 1024px)').addEventListener('change', (mq) => {
+      if (mq.matches) setMenu(false, false);
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: relative;
+    z-index: 50;
+    padding-top: var(--space-6);
+  }
+
+  .nav-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-6);
+    padding-block: var(--space-2);
+  }
+
+  /* ----- Brand ----- */
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    text-decoration: none;
+    flex-shrink: 0;
+    border-radius: var(--space-2);
+  }
+  .brand__logo { height: 46px; width: auto; }
+  .brand__wordmark {
+    font: 500 14px/1.2 var(--font-display);
+    letter-spacing: .06em;
+    color: var(--gold-text);
+    white-space: nowrap;
+  }
+  @media (max-width: 479.98px) {
+    .brand__wordmark { display: none; }
+  }
+
+  /* ----- Desktop links ----- */
+  .nav-desktop { display: none; }
+  @media (min-width: 1024px) {
+    .nav-desktop { display: block; }
+  }
+  .nav-list {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+  }
+  .nav-item { position: relative; }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    font: 400 15px/1.4 var(--font-body);
+    color: var(--text-nav);
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: var(--space-1);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .nav-link:hover,
+  .nav-link[aria-current='page'],
+  .nav-link.is-current,
+  .nav-item.is-open > .nav-link { color: var(--text-primary); }
+
+  .chevron { transition: transform var(--dur-fast) var(--ease-out); }
+  .nav-item.is-open .chevron { transform: rotate(180deg); }
+
+  /* Dropdown panel: glass sheet (DESIGN.md §5.1) */
+  .dropdown {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    left: 50%;
+    min-width: 260px;
+    padding: var(--space-2);
+    background: linear-gradient(180deg, rgba(20,20,20,.92), rgba(10,10,10,.92));
+    border: 1px solid var(--white-12);
+    border-radius: 20px;
+    box-shadow: var(--inset-top), 0 20px 50px -12px rgba(0,0,0,.8);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, -6px);
+    transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out), visibility 0s linear var(--dur-fast);
+  }
+  .nav-item.is-open > .dropdown,
+  /* Without JavaScript, open on hover and keyboard focus. */
+  :global(html:not(.js)) .nav-item:hover > .dropdown,
+  :global(html:not(.js)) .nav-item:focus-within > .dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+    transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out), visibility 0s;
+  }
+  .dropdown__link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border-radius: 12px;
+    font: 400 15px/1.4 var(--font-body);
+    color: var(--text-nav);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  }
+  .dropdown__link:hover,
+  .dropdown__link:focus-visible,
+  .dropdown__link[aria-current='page'] {
+    color: var(--text-primary);
+    background: var(--white-06);
+  }
+
+  /* ----- Right side ----- */
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-shrink: 0;
+  }
+
+  .menu-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--white-16);
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--text-strong);
+    cursor: pointer;
+  }
+  .menu-btn__icon { grid-area: 1 / 1; }
+  .menu-btn__icon--close { display: none; }
+  .menu-open .menu-btn__icon--open { display: none; }
+  .menu-open .menu-btn__icon--close { display: block; }
+  @media (min-width: 1024px) {
+    .menu-btn { display: none; }
+  }
+  /* The menu button needs JavaScript; without it the sheet is shown inline instead. */
+  :global(html:not(.js)) .menu-btn { display: none; }
+
+  /* ----- Mobile sheet (glass, DESIGN.md §5.1) ----- */
+  .mobile-wrap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+  }
+  .mobile-sheet {
+    display: none;
+    margin-top: var(--space-2);
+    padding: var(--space-3) var(--space-5);
+    max-height: calc(100dvh - 120px);
+    overflow-y: auto;
+    background: linear-gradient(180deg, rgba(20,20,20,.92), rgba(10,10,10,.92));
+    border: 1px solid var(--white-12);
+    border-radius: 20px;
+    box-shadow: var(--inset-top), 0 20px 50px -12px rgba(0,0,0,.8);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+  }
+  .menu-open .mobile-sheet { display: block; }
+  @media (max-width: 1023.98px) {
+    /* No JavaScript: show the links as a static block under the bar. */
+    :global(html:not(.js)) .mobile-wrap { position: static; }
+    :global(html:not(.js)) .mobile-sheet { display: block; }
+  }
+  @media (min-width: 1024px) {
+    .mobile-wrap { display: none; }
+  }
+
+  .mobile-group + .mobile-link--top,
+  .mobile-link--top + .mobile-group,
+  .mobile-group + .mobile-group,
+  .mobile-link--top + .mobile-link--top { border-top: 1px solid var(--white-10); }
+
+  .mobile-group__title {
+    padding-top: var(--space-4);
+    font: 500 13px/1.2 var(--font-display);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .mobile-link {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    font: 400 18px/1.3 var(--font-body);
+    color: var(--text-nav);
+    text-decoration: none;
+  }
+  .mobile-link:hover,
+  .mobile-link[aria-current='page'] { color: var(--text-primary); }
+</style>

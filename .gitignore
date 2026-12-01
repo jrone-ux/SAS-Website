@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.astro/
+screenshots/
+
+# Media library (about 1 GB). The site uses its own copies in src/assets and public/.
+# Back this folder up with OneDrive or a drive instead of Git.
+assets/
+
+# Claude Code: reinstallable skills (see skills-lock.json) and personal settings
+.claude/skills/
+.claude/settings.local.json
+
+# Secrets and system files
+.env
+.env.*
+Thumbs.db
+desktop.ini

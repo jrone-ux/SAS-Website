@@ -1,0 +1,218 @@
+---
+/**
+ * Sitewide footer (content/site-content.md "Sitewide parts → Footer"; DESIGN.md §7.13).
+ * Plain --bg (it covers the page backdrop), 1px --white-10 top border, 64px padding, logo at 36px,
+ * link columns in Inter 15px --text-nav with Sora 500 14px white titles, legal line in --text-muted 13px.
+ * No glows, beams or gold except the logo.
+ */
+import { Picture } from 'astro:assets';
+import logo from '../assets/sas-logo.png';
+import { socialWithUrls } from '../data/social';
+
+const roles = [
+  { label: 'Sales & Business Development', href: '/roles/sales-business-development' },
+  { label: 'Executive Assistant', href: '/roles/executive-assistant' },
+  { label: 'Marketing & Social Media', href: '/roles/marketing-social-media' },
+  { label: 'Customer Service', href: '/roles/customer-service' },
+  { label: 'Bookkeeping', href: '/roles/bookkeeping' },
+];
+const company = [
+  { label: 'How It Works', href: '/how-it-works' },
+  { label: 'Why SAS', href: '/why-sas' },
+  { label: 'Why Filipino Virtual Assistants', href: '/why-filipino-virtual-assistants' },
+  { label: 'Clients', href: '/clients' },
+  { label: 'Our Story', href: '/our-story' },
+  { label: 'Careers', href: '/careers' },
+  { label: 'Blog', href: '/blog' },
+];
+const legal = [
+  { label: 'Terms & Conditions', href: '/terms' },
+  { label: 'Privacy Policy', href: '/privacy' },
+];
+
+// Lucide outline icons for the networks.
+const icons: Record<string, string> = {
+  Facebook: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+  Instagram: '<rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/>',
+  LinkedIn: '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/>',
+  YouTube: '<path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/>',
+};
+---
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <a class="footer__logo" href="/" aria-label="Strategic Assistant Staffing, home">
+          <Picture src={logo} alt="" formats={['avif', 'webp']} fallbackFormat="webp" height={36} densities={[1, 2]} class="img-fade" />
+          <span class="footer__wordmark">Strategic Assistant Staffing</span>
+        </a>
+        <p class="footer__about">
+          SAS recruits, trains and manages Filipino Virtual Assistants for growing US businesses. Every Virtual Assistant
+          comes with a dedicated Account Manager, so you get structure and accountability without the hiring, training
+          and HR work.
+        </p>
+      </div>
+
+      <nav class="footer__col" aria-labelledby="footer-roles">
+        <h2 id="footer-roles" class="footer__title">Roles</h2>
+        <ul>{roles.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+      </nav>
+
+      <nav class="footer__col" aria-labelledby="footer-company">
+        <h2 id="footer-company" class="footer__title">Company</h2>
+        <ul>{company.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+      </nav>
+
+      <div class="footer__col">
+        <h2 class="footer__title">Contact</h2>
+        <ul>
+          <li><a href="/contact">Book a call</a></li>
+          <li><a class="footer__nowrap" href="mailto:info@strategic-assistant.com">info@strategic-assistant.com</a></li>
+          <li><a class="footer__nowrap" href="tel:+12486548439">248.654.8439</a></li>
+        </ul>
+
+        {socialWithUrls.length > 0 && (
+          <div class="footer__follow">
+            <h2 class="footer__title">Follow us</h2>
+            <ul class="footer__social">
+              {socialWithUrls.map((s) => (
+                <li>
+                  <a href={s.url} aria-label={`SAS on ${s.name}`}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[s.name]} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <p class="footer__copy">© 2026 Strategic Assistant Staffing. All rights reserved.</p>
+      <ul class="footer__legal">
+        {legal.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    padding: var(--space-10) 0 var(--space-8);
+    border-top: 1px solid var(--white-10);
+    background: var(--bg);
+  }
+
+  .footer__top {
+    display: grid;
+    /* The Contact column is never narrower than its content (the email address stays on one line). */
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.15fr) minmax(0, 1.2fr) minmax(max-content, 1fr);
+    gap: var(--space-9);
+  }
+
+  /* ---------- Brand ---------- */
+  .footer__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    text-decoration: none;
+  }
+  .footer__logo :global(img) { height: 36px; width: auto; }
+  .footer__wordmark {
+    font: 500 14px/1.2 var(--font-display);
+    letter-spacing: .06em;
+    color: var(--text-primary);
+  }
+  .footer__about {
+    max-width: 40ch;
+    margin-top: var(--space-5);
+    font: 400 var(--fs-small)/1.65 var(--font-body);
+    color: var(--text-muted);
+  }
+
+  /* ---------- Columns ---------- */
+  .footer__title {
+    font: 500 14px/1.3 var(--font-display);
+    letter-spacing: .02em;
+    color: var(--text-primary);
+  }
+  .footer__col ul {
+    display: grid;
+    gap: 0;
+    margin-top: var(--space-4);
+  }
+  .footer__col a,
+  .footer__legal a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px; /* DESIGN.md §12 touch target */
+    font: 400 var(--fs-card)/1.4 var(--font-body);
+    color: var(--text-nav);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .footer__col a:hover,
+  .footer__legal a:hover { color: var(--text-primary); }
+
+  .footer__col .footer__nowrap { white-space: nowrap; }
+  .footer__follow { margin-top: var(--space-7); }
+  .footer__col .footer__social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+  .footer__social a {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--white-16);
+    transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  }
+  .footer__social a:hover { border-color: var(--white-35); }
+  .footer__social svg {
+    width: 18px; height: 18px;
+    fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  /* ---------- Bottom line ---------- */
+  .footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-6);
+    margin-top: var(--space-9);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--white-07);
+  }
+  .footer__copy {
+    font: 400 var(--fs-caption)/1.5 var(--font-body);
+    color: var(--text-muted);
+  }
+  .footer__legal { display: flex; flex-wrap: wrap; gap: var(--space-5); }
+  .footer__legal a { font-size: var(--fs-caption); color: var(--text-muted); }
+
+  /* ---------- Narrow desktops and tablets: brand across the top, three columns below ---------- */
+  @media (max-width: 1279.98px) {
+    .footer__top { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(max-content, 1fr); gap: var(--space-8) var(--space-6); }
+    .footer__brand { grid-column: 1 / -1; }
+  }
+  /* ---------- Phones: two columns, contact full width ---------- */
+  @media (max-width: 767.98px) {
+    .footer { padding-top: var(--space-9); }
+    .footer__top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .footer__top > :last-child { grid-column: 1 / -1; }
+    .footer__bottom { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 479.98px) {
+    .footer__top { grid-template-columns: 1fr; gap: var(--space-7); }
+    .footer__wordmark { font-size: 13px; }
+  }
+</style>

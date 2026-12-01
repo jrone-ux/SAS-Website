@@ -1,0 +1,191 @@
+---
+/**
+ * Page-wide motion background: one fixed layer behind every section, so the page never sits on flat black.
+ * Everything is white, faint and decorative (aria-hidden, pointer-events: none), and moves with the scroll:
+ * - Flow lines: long sweeping curves; a point of light travels along each one as the page scrolls.
+ * - Orbit rings: large faint ellipses (the logo's swoosh) that turn slowly through the page, with a slow
+ *   point of light circling the outer one.
+ * - Particles: a tall field of small lights that drifts up slower than the content (depth), and twinkles.
+ * - Glows: two very soft, still pools of light.
+ *
+ * Performance (measured, see scripts/qa-check.mjs): the travelling lights are small dots moved along their
+ * curves with `offset-path`, and their glow is a radial gradient, not a filter. Moving a dot repaints only
+ * a few pixels; the earlier version (a dash slid along each full-screen path with a drop-shadow filter)
+ * repainted the whole layer on every scroll frame. Everything else here moves by transform/opacity only.
+ * Scroll-linked parts use CSS scroll-driven animations (progressive enhancement). Reduced motion: a still,
+ * faint version; nothing moves.
+ */
+
+// Flow lines on a 1440 × 900 canvas (scaled to cover the viewport).
+const flows = [
+  'M-120 720 C 260 520, 520 980, 900 640 S 1380 260, 1580 420',
+  'M-160 260 C 200 120, 480 420, 820 300 S 1260 40, 1600 160',
+  'M-100 880 C 380 760, 700 860, 1000 760 S 1400 560, 1560 640',
+];
+// The outer orbit ellipse (cx 500, cy 500, rx 480, ry 150) as a path, for the circling light.
+const orbitPath = 'M20 500 A480 150 0 1 1 980 500 A480 150 0 1 1 20 500';
+
+// Particle field: left %, top % (of a 300vh layer), size px, twinkle duration s, delay s.
+const particles: [number, number, number, number, number][] = [
+  [6, 4, 2, 7, -1], [18, 9, 2, 9, -4], [33, 3, 3, 6, -2], [52, 7, 2, 8, -5], [71, 5, 2, 7, -3], [88, 10, 3, 9, -6],
+  [11, 19, 2, 8, -2], [27, 24, 2, 6, -5], [46, 17, 3, 9, -1], [63, 22, 2, 7, -4], [82, 18, 2, 8, -3], [95, 27, 2, 6, -2],
+  [4, 36, 3, 9, -6], [22, 41, 2, 7, -1], [39, 34, 2, 8, -3], [58, 39, 2, 6, -5], [76, 33, 3, 9, -2], [91, 44, 2, 7, -4],
+  [9, 53, 2, 8, -3], [30, 58, 3, 7, -6], [49, 51, 2, 9, -2], [67, 56, 2, 6, -1], [85, 61, 2, 8, -5],
+  [14, 70, 2, 7, -4], [36, 74, 2, 9, -2], [55, 68, 3, 6, -3], [74, 76, 2, 8, -6], [93, 71, 2, 7, -1],
+  [7, 86, 3, 8, -2], [25, 91, 2, 6, -5], [44, 84, 2, 9, -3], [62, 93, 2, 7, -4], [80, 88, 3, 8, -1],
+];
+---
+
+<div class="backdrop" aria-hidden="true">
+  <div class="backdrop__glow backdrop__glow--a"></div>
+  <div class="backdrop__glow backdrop__glow--b"></div>
+
+  <svg class="backdrop__orbits" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <radialGradient id="bd-dot">
+        <stop offset="0" stop-color="#fff" stop-opacity=".85" />
+        <stop offset=".3" stop-color="#fff" stop-opacity=".35" />
+        <stop offset="1" stop-color="#fff" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+    <ellipse cx="500" cy="500" rx="480" ry="150" />
+    <ellipse cx="500" cy="500" rx="380" ry="118" />
+    <circle class="backdrop__orbit-light" r="5" fill="url(#bd-dot)" style={`offset-path: path('${orbitPath}')`} />
+  </svg>
+
+  <svg class="backdrop__flows" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+    {flows.map((d) => <path class="backdrop__flow-track" d={d} />)}
+    {flows.map((d, i) => (
+      <circle class={`backdrop__light backdrop__light--${i}`} r="7" fill="url(#bd-dot)" style={`offset-path: path('${d}')`} />
+    ))}
+  </svg>
+
+  <div class="backdrop__field">
+    {particles.map(([x, y, s, d, delay]) => (
+      <span style={`left:${x}%;top:${y}%;width:${s}px;height:${s}px;animation-duration:${d}s;animation-delay:${delay}s`}></span>
+    ))}
+  </div>
+</div>
+
+<style>
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+  }
+
+  /* ---------- Soft pools of light ---------- */
+  /* Static, and painted into the backdrop's own layer: two extra full-screen moving layers cost more to blend
+     on every scroll frame than they were worth (measured). */
+  .backdrop__glow {
+    position: absolute;
+    width: 70vmax;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255,255,255,.045), transparent);
+  }
+  .backdrop__glow--a { left: -25vmax; top: -10vmax; }
+  .backdrop__glow--b { right: -30vmax; bottom: -25vmax; }
+
+  /* ---------- Orbit rings ---------- */
+  .backdrop__orbits {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 150vmax;
+    height: 150vmax;
+    transform: translate(-50%, -50%) rotate(-14deg);
+    overflow: visible;
+    will-change: transform;
+  }
+  .backdrop__orbits ellipse { fill: none; stroke: rgba(255,255,255,.05); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .backdrop__orbit-light {
+    offset-rotate: 0deg;
+    offset-distance: 20%;
+    opacity: .6;
+    animation: backdrop-orbit 40s linear infinite;
+  }
+  @keyframes backdrop-orbit { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+
+  /* ---------- Flow lines ---------- */
+  .backdrop__flows {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .backdrop__flow-track { fill: none; stroke: rgba(255,255,255,.045); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .backdrop__light { offset-rotate: 0deg; opacity: .55; }
+  /* Resting positions when scroll-driven animation isn't available. */
+  .backdrop__light--0 { offset-distance: 30%; }
+  .backdrop__light--1 { offset-distance: 55%; }
+  .backdrop__light--2 { offset-distance: 75%; }
+
+  /* ---------- Particle field ---------- */
+  .backdrop__field {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 300vh;
+    will-change: transform;
+  }
+  .backdrop__field span {
+    position: absolute;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 0 6px 1px rgba(255,255,255,.6);
+    opacity: .12;
+    animation-name: backdrop-twinkle;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  @keyframes backdrop-twinkle {
+    0%, 100% { opacity: .12; }
+    50% { opacity: .7; }
+  }
+
+  /* Fewer particles on small screens. */
+  @media (max-width: 767.98px) {
+    .backdrop__field span:nth-child(3n) { display: none; }
+    .backdrop__orbits { width: 220vmax; height: 220vmax; }
+  }
+
+  /* ---------- Scroll-linked motion (the whole page's scroll drives it) ---------- */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .backdrop__field,
+      .backdrop__orbits,
+      .backdrop__light {
+        animation-timeline: scroll(root);
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+      }
+      /* Particles drift up two screens over the whole page: slower than the content, so they read as depth. */
+      .backdrop__field { animation-name: backdrop-rise; }
+      @keyframes backdrop-rise { to { transform: translateY(-200vh); } }
+
+      /* Rings turn and drift as you go down the page. */
+      .backdrop__orbits { animation-name: backdrop-turn; }
+      @keyframes backdrop-turn {
+        from { transform: translate(-50%, -50%) rotate(-14deg); }
+        to   { transform: translate(-50%, -62%) rotate(26deg); }
+      }
+
+      /* Points of light run along the flow lines with the scroll, each line at its own pace. */
+      .backdrop__light--0 { animation-name: backdrop-light-0; }
+      .backdrop__light--1 { animation-name: backdrop-light-1; }
+      .backdrop__light--2 { animation-name: backdrop-light-2; }
+      @keyframes backdrop-light-0 { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+      @keyframes backdrop-light-1 { from { offset-distance: 100%; } to { offset-distance: 0%; } }
+      @keyframes backdrop-light-2 { from { offset-distance: 10%; } to { offset-distance: 100%; } }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .backdrop__light, .backdrop__orbit-light { display: none; }
+  }
+</style>

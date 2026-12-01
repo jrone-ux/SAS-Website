@@ -1,0 +1,142 @@
+---
+/**
+ * Home §11 "FAQ" (content/site-content.md — heading changed to "Frequently asked questions" at SAS's request; DESIGN.md §7.12 accordion: rows not cards, 1px --white-10
+ * dividers, question in Inter 500 18px, a 44px toggle, answers open with a height + opacity transition).
+ * Native <details>/<summary>: works without JS and with keyboard and screen readers out of the box.
+ * `name="faq"` makes it an exclusive accordion (opening one closes the other) in supporting browsers.
+ * The smooth open uses ::details-content + interpolate-size where supported; elsewhere it opens instantly.
+ * Also emits FAQPage structured data with the same questions and answers.
+ */
+const faqs = [
+  { q: 'How quickly can I get a Virtual Assistant?', a: 'Most roles are matched in 7–10 days. Our maximum is 21 days from signed agreement.' },
+  { q: 'What can a Virtual Assistant handle?', a: 'Sales and business development, executive support, marketing and social media, customer service, and full-charge bookkeeping. We also build custom roles around your business.' },
+  { q: 'How do you check quality?', a: 'We review 250+ applicants per role. Every candidate goes through multiple interviews, skills tests and a culture review, and we select from the top 1%.' },
+  { q: 'Do I manage the Virtual Assistant myself?', a: 'You direct the day-to-day work. Your Account Manager handles KPI tracking, daily alignment, coaching and performance management.' },
+  { q: 'How do you protect my data?', a: 'Every Virtual Assistant signs a confidentiality agreement and works within structured access controls. Time is tracked and work is reported.' },
+  { q: 'Will they work my hours?', a: 'Yes. Our Virtual Assistants work US business hours.' },
+  { q: 'What if it isn’t the right fit?', a: 'Our replacement guarantee covers a re-match and re-onboarding at no added cost.' },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<section class="faq section" aria-labelledby="faq-title">
+  <div class="container faq__grid">
+    <div class="faq__head reveal">
+      <h2 id="faq-title" class="faq__title">Frequently asked questions</h2>
+    </div>
+
+    <div class="faq__list reveal">
+      {faqs.map((f) => (
+        <details class="faq__item" name="faq">
+          <summary class="faq__q">
+            <span>{f.q}</span>
+            <span class="faq__toggle" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 12h14" /><path class="faq__toggle-v" d="M12 5v14" /></svg>
+            </span>
+          </summary>
+          <p class="faq__a">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+</section>
+
+<style>
+  /* Centred: heading on top, the list in a centred column below. */
+  .faq__grid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-10);
+  }
+  .faq__head { text-align: center; }
+  .faq__list { width: 100%; max-width: 820px; }
+  .faq__title {
+    max-width: 26ch;
+    text-wrap: balance;
+    font: 600 var(--fs-h2)/1.1 var(--font-display);
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+  }
+
+  /* ---------- Rows ---------- */
+  .faq__list { border-top: 1px solid var(--white-10); }
+  .faq__item { border-bottom: 1px solid var(--white-10); }
+
+  .faq__q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    min-height: 44px;
+    padding: var(--space-5) 0;
+    font: 500 1.125rem/1.45 var(--font-body);
+    color: var(--text-strong);
+    cursor: pointer;
+    list-style: none;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .faq__q::-webkit-details-marker { display: none; }
+  .faq__q:hover,
+  .faq__item[open] .faq__q { color: var(--text-primary); }
+  .faq__q:focus-visible { outline-offset: 4px; border-radius: 6px; }
+
+  /* 44px round toggle: "+" that turns into "−" when open. */
+  .faq__toggle {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--white-16);
+    background: linear-gradient(180deg, var(--white-06), var(--white-02));
+    transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+  }
+  .faq__toggle svg {
+    width: 18px; height: 18px;
+    fill: none; stroke: var(--text-primary); stroke-width: 1.8; stroke-linecap: round;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .faq__toggle-v { transform-origin: 12px 12px; transition: transform var(--dur-base) var(--ease-out); }
+  .faq__q:hover .faq__toggle { border-color: var(--white-35); }
+  .faq__item[open] .faq__toggle { border-color: var(--white-35); background: linear-gradient(180deg, var(--white-10), var(--white-03)); }
+  .faq__item[open] .faq__toggle svg { transform: rotate(180deg); }
+  .faq__item[open] .faq__toggle-v { transform: scaleY(0); }
+
+  .faq__a {
+    max-width: 60ch;
+    padding: 0 calc(44px + var(--space-5)) var(--space-6) 0;
+    font: 400 var(--fs-body)/1.65 var(--font-body);
+    color: var(--text-body);
+  }
+
+  /* ---------- Smooth open (height + opacity, 400ms) where the browser supports it ---------- */
+  .faq__list { interpolate-size: allow-keywords; }
+  .faq__item::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: clip;
+    transition: block-size 400ms var(--ease-out), opacity 400ms var(--ease-out), content-visibility 400ms allow-discrete;
+  }
+  .faq__item[open]::details-content { block-size: auto; opacity: 1; }
+
+  /* ---------- Tablet and phones: heading above the list ---------- */
+  @media (max-width: 1023.98px) {
+    .faq__grid { gap: var(--space-8); }
+  }
+  @media (max-width: 479.98px) {
+    .faq__q { font-size: var(--fs-body); padding: var(--space-4) 0; }
+    .faq__a { padding-right: 0; }
+  }
+</style>

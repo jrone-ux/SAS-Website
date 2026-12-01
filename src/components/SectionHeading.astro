@@ -1,0 +1,48 @@
+---
+/**
+ * Section heading block (DESIGN.md §7.10): optional overline → H2 → optional lead.
+ * Centred for feature sections, left-aligned for content-heavy ones.
+ */
+interface Props {
+  id: string;
+  title: string;
+  overline?: string;
+  lead?: string;
+  align?: 'center' | 'left';
+  class?: string;
+}
+const { id, title, overline, lead, align = 'center', class: className } = Astro.props;
+---
+
+<div class:list={['heading', `heading--${align}`, 'reveal', className]}>
+  {overline && <p class="heading__overline">{overline}</p>}
+  {/* A "title" slot overrides the plain-text title when part of it needs markup (e.g. a no-wrap phrase). */}
+  <h2 id={id} class="heading__title"><slot name="title">{title}</slot></h2>
+  {lead && <p class="heading__lead">{lead}</p>}
+</div>
+
+<style>
+  .heading { display: flex; flex-direction: column; gap: var(--space-4); }
+  .heading--center { align-items: center; text-align: center; }
+  .heading--left { align-items: flex-start; text-align: left; }
+
+  .heading__overline {
+    font: 500 13px/1.2 var(--font-display);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .heading__title {
+    max-width: 24ch;
+    font: 600 var(--fs-h2)/1.1 var(--font-display);
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+  .heading__lead {
+    max-width: 600px;
+    font: 400 var(--fs-lead)/1.6 var(--font-body);
+    color: var(--text-body);
+    text-wrap: pretty;
+  }
+</style>

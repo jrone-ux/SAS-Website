@@ -1,0 +1,327 @@
+---
+/**
+ * Home §10 "Client results" (content/site-content.md heading + button).
+ * Four client video testimonials from SAS's YouTube channel. The quote and first name on each card are
+ * the ones printed on that video's own thumbnail (SAS's own material, not invented).
+ * Note: the content file lists three written quotes (Eman Talei, Lisa Lipari, Darrell Dennis); SAS asked
+ * for the YouTube testimonials only here, so those aren't used on this section.
+ *
+ * Playback stays on the page: clicking a card zooms its thumbnail up into a centred player (a native
+ * <dialog>) and the YouTube video autoplays. Close with ×, Escape or a click outside; it shrinks back to
+ * the card and the video stops (the iframe is removed). Thumbnails are self-hosted and the player uses
+ * youtube-nocookie.com, so nothing loads from YouTube until someone presses play.
+ * No JS: each card is an ordinary link to the video on YouTube. Reduced motion: no zoom, it just appears.
+ */
+// TODO(confirm): full names and companies for Karen, John, Zack and Karen (only first names appear in the videos).
+import { Picture } from 'astro:assets';
+import SectionHeading from './SectionHeading.astro';
+import t1 from '../assets/testimonials/95f1nkghIlQ.jpg';
+import t2 from '../assets/testimonials/3bHcvqY2940.jpg';
+import t3 from '../assets/testimonials/LLzmxIXqgyo.jpg';
+import t4 from '../assets/testimonials/TL-OvgonUAs.jpg';
+
+const videos = [
+  { id: '95f1nkghIlQ', thumb: t1, quote: 'She is a gold star.', name: 'Karen' },
+  { id: '3bHcvqY2940', thumb: t2, quote: 'She’s great at taking direction and thinking on her own.', name: 'John' },
+  { id: 'LLzmxIXqgyo', thumb: t3, quote: 'It’s been a huge relief.', name: 'Zack' },
+  { id: 'TL-OvgonUAs', thumb: t4, quote: 'Staying on top of my emails.', name: 'Karen' },
+];
+---
+
+<section class="results section" aria-labelledby="results-title">
+  <div class="container">
+    <SectionHeading id="results-title" overline="Client results" title="What our clients say." />
+
+    <ul class="results__grid" data-reveal-group>
+      {videos.map((v, i) => (
+        <li class="reveal" data-stagger={i}>
+          <a
+            class="card panel results__card"
+            href={`https://www.youtube.com/watch?v=${v.id}`}
+            data-video={v.id}
+            aria-label={`Play video: ${v.name}, “${v.quote.replace(/\.$/, '')}”`}
+          >
+            <div class="panel__inner results__inner">
+              <div class="results__thumb">
+                <Picture
+                  src={v.thumb}
+                  formats={['avif', 'webp']}
+                  alt=""
+                  widths={[480, 640, 960, 1280]}
+                  sizes="(min-width: 1024px) 270px, (min-width: 768px) 42vw, 78vw"
+                  loading="lazy"
+                  decoding="async"
+                  class="results__img img-fade"
+                />
+                <span class="results__play" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" /></svg>
+                </span>
+              </div>
+              <div class="results__meta">
+                <p class="results__quote">“{v.quote}”</p>
+                <p class="results__name">{v.name}</p>
+              </div>
+              <span class="sheen" aria-hidden="true"></span>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="results__all reveal">
+      <a class="btn-ghost" href="/clients">See client results<span aria-hidden="true">→</span><span class="sheen" aria-hidden="true"></span></a>
+    </div>
+  </div>
+
+  <dialog class="player" aria-label="Client video">
+    <button class="player__close" type="button" aria-label="Close video">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+    </button>
+    <div class="player__frame"></div>
+  </dialog>
+</section>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('.player');
+  const frame = dialog?.querySelector<HTMLElement>('.player__frame');
+  const closeBtn = dialog?.querySelector<HTMLButtonElement>('.player__close');
+  const cards = document.querySelectorAll<HTMLAnchorElement>('.results__card[data-video]');
+
+  if (dialog && frame && closeBtn && typeof dialog.showModal === 'function') {
+    const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let origin: HTMLElement | null = null; // the thumbnail we zoomed out of
+    let closing = false;
+
+    // Transform that makes the player sit exactly over the card's thumbnail.
+    const fromThumb = () => {
+      if (!origin) return 'none';
+      const a = origin.getBoundingClientRect();
+      const b = frame.getBoundingClientRect();
+      const s = a.width / b.width;
+      const dx = a.left + a.width / 2 - (b.left + b.width / 2);
+      const dy = a.top + a.height / 2 - (b.top + b.height / 2);
+      return `translate(${dx}px, ${dy}px) scale(${s})`;
+    };
+
+    const open = (card: HTMLAnchorElement) => {
+      const id = card.dataset.video!;
+      origin = card.querySelector<HTMLElement>('.results__thumb');
+      const img = origin?.querySelector('img');
+      frame.style.backgroundImage = img?.currentSrc ? `url("${img.currentSrc}")` : '';
+
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+      iframe.title = card.getAttribute('aria-label')?.replace('Play video: ', 'Client video: ') ?? 'Client video';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      frame.append(iframe);
+
+      dialog.showModal();
+      closeBtn.focus();
+      if (!reduce()) {
+        frame.animate(
+          [{ transform: fromThumb(), borderRadius: '24px' }, { transform: 'none', borderRadius: '20px' }],
+          { duration: 520, easing: 'cubic-bezier(.2,.7,.2,1)' },
+        );
+      }
+    };
+
+    const close = () => {
+      if (closing || !dialog.open) return;
+      closing = true;
+      const finish = () => {
+        frame.querySelector('iframe')?.remove(); // stops the video
+        frame.style.backgroundImage = '';
+        dialog.classList.remove('is-closing');
+        dialog.close();
+        closing = false;
+      };
+      if (reduce()) return finish();
+      dialog.classList.add('is-closing');
+      frame.querySelector('iframe')?.style.setProperty('opacity', '0');
+      frame
+        .animate([{ transform: 'none' }, { transform: fromThumb() }], { duration: 380, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' })
+        .finished.then(finish, finish);
+    };
+
+    cards.forEach((card) =>
+      card.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // let "open in new tab" work
+        e.preventDefault();
+        open(card);
+      }),
+    );
+    closeBtn.addEventListener('click', close);
+    dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(); }); // Escape
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) close(); }); // click outside the video
+  }
+</script>
+
+<style>
+  /* One row of four. Below 1024px the same row scrolls sideways (snap per card) instead of stacking. */
+  .results__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-9);
+  }
+
+  .results__card {
+    display: block;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+    border-radius: var(--radius-card);
+  }
+  .results__card:focus-visible { outline-offset: 4px; }
+  .results__inner { display: flex; flex-direction: column; padding: 8px 8px var(--space-5); }
+
+  .results__thumb {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border-radius: 16px;
+    background: var(--surface-2);
+  }
+  .results__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 700ms var(--ease-out);
+  }
+  .results__card:hover .results__img { transform: scale(1.04); }
+
+  /* Glass play button in the bottom-right corner, over the speaker's shoulder: the thumbnails carry their
+     quote on the left, so a centred button would cover it. */
+  .results__play {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--white-35);
+    background: linear-gradient(180deg, rgba(20,20,20,.86), rgba(10,10,10,.86));
+    box-shadow: inset 0 1px 0 var(--white-22), 0 10px 30px -8px rgba(0,0,0,.8), 0 0 40px -6px rgba(255,255,255,.25);
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .results__play svg { width: 18px; height: 18px; margin-left: 2px; fill: var(--text-primary); }
+  .results__card:hover .results__play { transform: scale(1.08); }
+
+  .results__meta {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-3) 0;
+  }
+  .results__quote {
+    font: 500 var(--fs-card)/1.5 var(--font-body);
+    color: var(--text-primary);
+  }
+  .results__name {
+    font: 400 var(--fs-caption)/1.4 var(--font-body);
+    color: var(--text-muted);
+  }
+
+  .results__all { display: flex; justify-content: center; margin-top: var(--space-9); }
+
+  /* ---------- In-page player ---------- */
+  .player {
+    position: fixed;
+    width: min(1100px, 92vw);
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+  .player::backdrop {
+    background: rgba(4, 4, 4, .82);
+    backdrop-filter: blur(6px);
+    animation: player-fade 420ms var(--ease-out);
+  }
+  .player.is-closing::backdrop { opacity: 0; transition: opacity 380ms ease; }
+  @keyframes player-fade { from { opacity: 0; } }
+
+  .player__frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    max-height: 86vh;
+    margin-inline: auto;
+    border-radius: 20px;
+    border: 1px solid var(--white-12);
+    background: #000 center / cover no-repeat;
+    box-shadow: 0 40px 120px -30px rgba(0,0,0,.9), 0 0 80px -20px rgba(255,255,255,.18);
+    overflow: hidden;
+    transform-origin: center;
+  }
+  .player__frame :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    transition: opacity 200ms ease;
+  }
+
+  /* Sits above the video's top-right corner so it never covers YouTube's own controls. */
+  .player__close {
+    position: absolute;
+    z-index: 2;
+    top: -56px;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--white-22);
+    background: rgba(10,10,10,.78);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  }
+  .player.is-closing .player__close { opacity: 0; transition: opacity 150ms ease; }
+  .player__close:hover { background: rgba(30,30,30,.92); transform: scale(1.06); }
+  .player__close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .player::backdrop { animation: none; }
+  }
+
+  /* ---------- Tablet and phones: the row scrolls sideways ---------- */
+  @media (max-width: 1023.98px) {
+    .results__grid {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(260px, 42%);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
+      /* Bleed to the screen edges, with room above and below for the hover lift and focus ring. */
+      margin-inline: calc(var(--gutter) * -1);
+      padding: 12px var(--gutter) 16px;
+      scrollbar-width: none;
+    }
+    .results__grid::-webkit-scrollbar { display: none; }
+    .results__grid > li { scroll-snap-align: start; }
+  }
+
+  /* ---------- Phones ---------- */
+  @media (max-width: 767.98px) {
+    .player { width: 100vw; }
+    .player__close { right: 12px; }
+    .player__frame { border-radius: 0; border-inline: 0; }
+  }
+  @media (max-width: 479.98px) {
+    .results__grid { grid-auto-columns: 78%; margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; }
+    .results__all .btn-ghost { width: 100%; max-width: 360px; }
+  }
+</style>

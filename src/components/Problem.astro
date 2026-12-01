@@ -1,0 +1,158 @@
+---
+/**
+ * Home §3 "The problem" (content/site-content.md; DESIGN.md §16 row 4).
+ * Centred heading block, then a team portrait beside three pain points as small static cards
+ * (they don't link anywhere, so no hover lift), then the closing line. No atmosphere.
+ */
+import { Picture } from 'astro:assets';
+import SectionHeading from './SectionHeading.astro';
+import portrait from '../assets/team-laptop-portrait.jpg';
+
+// Lucide outline icons (24px grid, drawn with the .icon-tile svg stroke rules).
+const pains = [
+  {
+    title: 'You’re the bottleneck',
+    body: 'Every approval, follow-up and decision waits for you, so the business only moves as fast as your calendar.',
+    // hourglass
+    icon: '<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',
+  },
+  {
+    title: 'Remote hires don’t stick',
+    body: 'A freelancer with no structure and no oversight drifts, and you end up managing more, not less.',
+    // user-x
+    icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5"/><path d="m22 8-5 5"/>',
+  },
+  {
+    title: 'The admin piles up',
+    body: 'The inbox, the CRM, the invoices and the books fall behind just as the business starts to grow.',
+    // inbox
+    icon: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  },
+];
+---
+
+<section class="problem section" aria-labelledby="problem-title">
+  <div class="container">
+    <SectionHeading id="problem-title" overline="Sound familiar?" title="Growth stalls when everything runs through you." />
+
+    <div class="problem__body">
+      <figure class="problem__photo reveal">
+        {/* TODO(confirm): who this team member is (shoot frame _MG_3818) and that she's happy to appear on the homepage. */}
+        <Picture
+          src={portrait}
+          formats={['avif', 'webp']}
+          alt="A smiling member of the SAS team holding an open laptop in the office"
+          widths={[400, 560, 760, 1000, 1280]}
+          sizes="(min-width: 1024px) 450px, calc(100vw - 48px)"
+          loading="lazy"
+          decoding="async"
+          class="problem__img scroll-linked img-fade"
+        />
+      </figure>
+
+      <ul class="problem__list">
+        {pains.map((p, i) => (
+          <li class="panel reveal" data-stagger={i + 1}>
+            <div class="panel__inner problem__card">
+              <span class="icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" set:html={p.icon} />
+              </span>
+              <div>
+                <h3 class="problem__title">{p.title}</h3>
+                <p class="problem__text">{p.body}</p>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <p class="problem__close reveal">SAS fixes the structure, not just the seat.</p>
+  </div>
+</section>
+
+<style>
+  /* Desktop: portrait (5) beside the three cards (7); the cards share the photo's height. */
+  .problem__body {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: var(--space-7);
+    margin-top: var(--space-10);
+  }
+
+  .problem__photo {
+    margin: 0;
+    aspect-ratio: 4 / 5;
+    /* clip, not hidden: hidden would make the frame a scroll container and stall the image's view() timeline. */
+    overflow: clip;
+    border: 1px solid var(--white-10);
+    border-radius: var(--radius-media);
+    background: var(--surface-2);
+  }
+  .problem__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .problem__list {
+    display: grid;
+    grid-auto-rows: 1fr;
+    gap: var(--space-4);
+  }
+  .problem__card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+  }
+  .problem__title {
+    font: 600 var(--fs-h3)/1.3 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+  .problem__text {
+    margin-top: 10px;
+    max-width: 60ch;
+    font: 400 var(--fs-card)/1.6 var(--font-body);
+    color: var(--text-body);
+  }
+
+  .problem__close {
+    margin-top: var(--space-10);
+    font: 500 clamp(1.25rem, 2.2vw, 1.65rem)/1.3 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /* Scroll: the portrait settles from a slight zoom to its normal size as it comes into view. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .problem__img {
+        animation: portrait-settle linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 60%;
+      }
+      @keyframes portrait-settle {
+        from { transform: scale(1.16); }
+        to { transform: scale(1); }
+      }
+    }
+  }
+
+  /* Below 1024px: one column. The portrait becomes a 4:3 crop above the cards. */
+  @media (max-width: 1023.98px) {
+    .problem__body { grid-template-columns: 1fr; gap: var(--space-6); margin-top: var(--space-9); }
+    .problem__photo { aspect-ratio: 3 / 2; }
+    .problem__img { object-position: center 8%; }
+    .problem__list { grid-auto-rows: auto; }
+    .problem__close { margin-top: var(--space-9); }
+  }
+  /* Phones: icon sits above the text so the copy keeps a readable width. */
+  @media (max-width: 479.98px) {
+    .problem__photo { aspect-ratio: 4 / 3; }
+    .problem__card { flex-direction: column; align-items: flex-start; gap: var(--space-5); padding: var(--space-6); }
+  }
+</style>

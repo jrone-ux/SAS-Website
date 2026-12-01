@@ -1,0 +1,114 @@
+/* Design tokens: copied verbatim from DESIGN.md §15.1. Do not edit here without updating DESIGN.md. */
+:root {
+  /* Gold (from logo) */
+  --gold-highlight: #FCDF5C;
+  --gold-500: #E8BC3F;
+  --gold-warm: #D5A037;
+  --gold-amber: #C48E24;
+  --gold-bronze: #A36F17;
+  --gold-deep: #6F4706;
+  --gold-text: #F2CD56;
+  --on-gold: #2A1A02;
+  --gold-metal: linear-gradient(180deg, #FCDF5C 0%, #E8BC3F 50%, #C48E24 100%);
+  --gold-border: linear-gradient(140deg, #FCDF5C 0%, #E8BC3F 30%, #6F4706 55%, #DEAB35 80%, #FCDF5C 100%);
+  --gold-shimmer: linear-gradient(90deg, #C48E24 0%, #FCDF5C 25%, #E8BC3F 50%, #FCDF5C 75%, #C48E24 100%);
+
+  /* Neutrals */
+  --bg: #070707;
+  --surface-1: #0A0A0A;
+  --surface-2: #141414;
+  --surface-3: #151515;
+  --text-primary: #FFFFFF;
+  --text-strong: #F5F5F7;
+  --text-body: #C9C9CF;
+  --text-nav: #D6D6DB;
+  --text-featured: #E4E4E8;
+  --text-muted: #8E8E96;
+  --text-error: #FF8A80;
+
+  /* White light */
+  --white-02: rgba(255,255,255,.02);
+  --white-03: rgba(255,255,255,.03);
+  --white-06: rgba(255,255,255,.06);
+  --white-07: rgba(255,255,255,.07);
+  --white-09: rgba(255,255,255,.09);
+  --white-10: rgba(255,255,255,.10);
+  --white-12: rgba(255,255,255,.12);
+  --white-14: rgba(255,255,255,.14);
+  --white-16: rgba(255,255,255,.16);
+  --white-18: rgba(255,255,255,.18);
+  --white-22: rgba(255,255,255,.22);
+  --white-28: rgba(255,255,255,.28);
+  --white-35: rgba(255,255,255,.35);
+
+  /* Glow (white only) */
+  --glow-1: 0 8px 24px -6px rgba(255,255,255,.22);
+  --glow-2: 0 0 0 4px rgba(255,255,255,.06), 0 12px 32px -8px rgba(255,255,255,.25), 0 0 60px -14px rgba(255,255,255,.4);
+  --glow-hover: 0 0 0 1px rgba(255,255,255,.35), 0 0 50px -6px rgba(255,255,255,.18);
+  --inset-top: inset 0 1px 0 rgba(255,255,255,.14);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px #FFFFFF;
+
+  /* Type */
+  --font-display: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-display: clamp(2.6rem, 6vw, 4.75rem);
+  --fs-h2: clamp(2rem, 4vw, 3rem);
+  --fs-h3: 1.3125rem;
+  --fs-lead: 1.125rem;
+  --fs-body: 1rem;
+  --fs-card: .9375rem;
+  --fs-small: .875rem;
+  --fs-caption: .8125rem;
+
+  /* Space (4 → 120) */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;  --space-5: 20px;
+  --space-6: 24px; --space-7: 32px; --space-8: 40px; --space-9: 48px;  --space-10: 64px;
+  --space-11: 80px; --space-12: 96px; --space-13: 120px;
+
+  /* Radius */
+  --radius-pill: 999px;
+  --radius-card: 24px;
+  --radius-tile: 16px;
+  --radius-media: 20px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(.2,.7,.2,1);
+  --dur-fast: 200ms;
+  --dur-base: 400ms;
+  --dur-halo: 450ms;
+  --dur-enter: 1000ms;
+  --stagger: 120ms;
+
+  /* Layout */
+  --container: 1160px;
+  --gutter: 24px;
+}
+
+html { background: var(--bg); color: var(--text-body); font-family: var(--font-body); }
+h1, h2, h3 { font-family: var(--font-display); color: var(--text-primary); font-weight: 600; }
+:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 3px; }
+
+/* Hover sheen (add <span class="sheen" aria-hidden="true"></span> inside buttons/cards) */
+.sheen { position: absolute; inset: 0 auto 0 0; width: 38%; pointer-events: none;
+         background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent);
+         transform: translateX(-150%) skewX(-20deg); }
+.card .sheen { background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent); }
+:is(.btn-primary, .btn-ghost, .card):hover .sheen { animation: sweep 1.2s ease; }
+@keyframes sweep { to { transform: translateX(350%) skewX(-20deg); } }
+
+/* Card hover */
+.card { transition: transform var(--dur-base) var(--ease-out); }
+.card:hover { transform: translateY(-8px); }
+.card::after { content: ""; position: absolute; inset: -1px; border-radius: var(--radius-card);
+               box-shadow: var(--glow-hover); opacity: 0; transition: opacity var(--dur-halo); pointer-events: none; }
+.card:hover::after { opacity: 1; }
+
+/* Scroll entrance (only when JS is present) */
+html.js .reveal { opacity: 0; transform: translateY(28px); filter: blur(8px); }
+html.js .reveal.is-visible { opacity: 1; transform: none; filter: none;
+  transition: opacity var(--dur-enter) var(--ease-out), transform var(--dur-enter) var(--ease-out), filter var(--dur-enter) var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html.js .reveal { opacity: 1; transform: none; filter: none; }
+}

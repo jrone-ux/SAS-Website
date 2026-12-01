@@ -1,0 +1,210 @@
+---
+/**
+ * Home §8 "How it works" (content/site-content.md; DESIGN.md §16: numbered steps, Sora numerals in
+ * --gold-text, joined by a thin --white-12 line).
+ * Scroll motion: the connecting line fills with white light from step 1 to step 5 as the section scrolls
+ * through the viewport, and each step's number lights up as the light reaches it (CSS scroll-driven
+ * animation on a named view timeline). Without support, or with reduced motion, every step simply shows
+ * lit and the line full. Five in a row on desktop; a vertical timeline below 1024px.
+ */
+import SectionHeading from './SectionHeading.astro';
+
+const steps = [
+  { title: 'Discovery call', text: 'We learn where your time goes and which role fits.' },
+  { title: 'Matching', text: 'We review 250+ applicants and shortlist the strongest.' },
+  { title: 'Interviews', text: 'You meet the shortlist and choose.' },
+  { title: 'Training', text: '40 hours of training in your systems and workflows.' },
+  { title: 'Ongoing management', text: 'Your Account Manager tracks KPIs and keeps the work on track.' },
+];
+---
+
+<section class="how section" aria-labelledby="how-title">
+  <div class="container">
+    <SectionHeading
+      id="how-title"
+      overline="How it works"
+      title="From first call to a trained Virtual Assistant in five steps."
+      class="how__heading"
+    />
+
+    <ol class="steps">
+      {steps.map((s, i) => (
+        <li class="step reveal" data-stagger={i} style={`--i:${i}`}>
+          <span class="step__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="step__title"><span class="visually-hidden">Step {i + 1}: </span>{s.title}</h3>
+          <p class="step__text">{s.text}</p>
+        </li>
+      ))}
+    </ol>
+
+    <div class="how__foot reveal">
+      <p class="how__line">Most roles are matched in <span class="gold-text how__nowrap">7–10 days.</span></p>
+      <a class="btn-ghost how__btn" href="/how-it-works">See the full process<span aria-hidden="true">→</span><span class="sheen" aria-hidden="true"></span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .how__heading :global(.heading__title) { max-width: 22ch; }
+
+  /* ---------- Steps: five in a row, joined by a line between the numbers ---------- */
+  .steps {
+    --node: 60px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-top: var(--space-10);
+    view-timeline: --steps block;
+  }
+  .step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 var(--space-3);
+    text-align: center;
+  }
+
+  /* Connector from this number to the next: a dim track (::before) and the light that fills it (::after). */
+  .step:not(:last-child)::before,
+  .step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--node) / 2);
+    left: calc(50% + var(--node) / 2 + 10px);
+    width: calc(100% - var(--node) - 20px);
+    height: 1px;
+    pointer-events: none;
+  }
+  .step:not(:last-child)::before { background: var(--white-12); }
+  .step:not(:last-child)::after {
+    height: 2px;
+    margin-top: -0.5px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(255,255,255,.35), #FFFFFF);
+    box-shadow: 0 0 10px rgba(255,255,255,.6);
+    transform-origin: left center;
+  }
+
+  .step__num {
+    display: grid;
+    place-items: center;
+    width: var(--node);
+    height: var(--node);
+    border-radius: 50%;
+    border: 1px solid var(--white-35);
+    background: linear-gradient(180deg, var(--surface-3), var(--surface-1));
+    box-shadow: inset 0 1px 0 var(--white-14), var(--glow-1);
+    font: 600 18px/1 var(--font-display);
+    letter-spacing: .02em;
+    color: var(--gold-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .step__title {
+    margin-top: var(--space-6);
+    font: 600 var(--fs-h3)/1.3 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+  .step__text {
+    margin-top: 10px;
+    max-width: 24ch;
+    font: 400 var(--fs-card)/1.6 var(--font-body);
+    color: var(--text-body);
+    text-wrap: pretty;
+  }
+
+  /* ---------- Scroll-driven progress ----------
+     Ranges are fixed scroll distances from the moment the list enters the screen, so the whole row is lit
+     by the time it's a little above the middle of the screen, whatever the screen height. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .step__num {
+        animation: node-light linear both;
+        animation-timeline: --steps;
+        animation-range: cover calc(90px + var(--i) * 70px) cover calc(115px + var(--i) * 70px);
+      }
+      .step:not(:last-child)::after {
+        animation: line-fill linear both;
+        animation-timeline: --steps;
+        animation-range: cover calc(115px + var(--i) * 70px) cover calc(160px + var(--i) * 70px);
+      }
+    }
+  }
+  @keyframes node-light {
+    from { border-color: var(--white-16); box-shadow: inset 0 1px 0 var(--white-10); color: var(--text-muted); }
+    to   { border-color: var(--white-35); box-shadow: inset 0 1px 0 var(--white-14), var(--glow-1); color: var(--gold-text); }
+  }
+  @keyframes line-fill {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+
+  .how__foot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-10);
+    text-align: center;
+  }
+  .how__nowrap { white-space: nowrap; }
+  .how__btn { margin-top: var(--space-4); }
+  @media (max-width: 479.98px) {
+    .how__btn { width: 100%; max-width: 360px; }
+  }
+  .how__line {
+    font: 500 clamp(1.25rem, 2.2vw, 1.65rem)/1.3 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+
+  /* ---------- Below 1024px: vertical timeline ---------- */
+  @media (max-width: 1023.98px) {
+    .steps {
+      --node: 52px;
+      grid-template-columns: 1fr;
+      gap: 0;
+      max-width: 560px;
+      margin-inline: auto;
+      margin-top: var(--space-9);
+    }
+    .step {
+      display: grid;
+      grid-template-columns: var(--node) 1fr;
+      column-gap: var(--space-5);
+      align-items: start;
+      padding: 0 0 var(--space-8);
+      text-align: left;
+    }
+    .step:last-child { padding-bottom: 0; }
+    .step__num { grid-row: 1 / span 2; font-size: 16px; }
+    .step__title { margin-top: 12px; }
+    .step__text { max-width: none; }
+    .step:not(:last-child)::before,
+    .step:not(:last-child)::after {
+      top: calc(var(--node) + 8px);
+      left: calc(var(--node) / 2);
+      width: 1px;
+      height: calc(100% - var(--node) - 16px);
+    }
+    .step:not(:last-child)::after {
+      width: 2px;
+      margin: 0 0 0 -0.5px;
+      background: linear-gradient(180deg, rgba(255,255,255,.35), #FFFFFF);
+      transform-origin: center top;
+    }
+  }
+  @keyframes line-fill-y {
+    from { transform: scaleY(0); }
+    to   { transform: scaleY(1); }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (max-width: 1023.98px) {
+      .step:not(:last-child)::after { animation-name: line-fill-y; }
+      /* Vertical: each step lights as it rises into the lower part of the screen (≈165px per step). */
+      .step__num { animation-range: cover calc(180px + var(--i) * 165px) cover calc(210px + var(--i) * 165px); }
+      .step:not(:last-child)::after { animation-range: cover calc(210px + var(--i) * 165px) cover calc(345px + var(--i) * 165px); }
+    }
+  }
+</style>

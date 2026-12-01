@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroFounders from '../components/HeroFounders.astro';
+import ProofBar from '../components/ProofBar.astro';
+import Problem from '../components/Problem.astro';
+import SasModel from '../components/SasModel.astro';
+import Roles from '../components/Roles.astro';
+import MultiLocation from '../components/MultiLocation.astro';
+import CostComparison from '../components/CostComparison.astro';
+import HowItWorks from '../components/HowItWorks.astro';
+import HumanSkillAi from '../components/HumanSkillAi.astro';
+import Testimonials from '../components/Testimonials.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import logo from '../assets/sas-logo.png';
+import { socialWithUrls } from '../data/social';
+
+// Copy: content/site-content.md, Home ( / ).
+const title = 'Managed Filipino Virtual Assistants for US Businesses | SAS';
+const description =
+  'A skilled Filipino Virtual Assistant trained in your systems, plus a dedicated Account Manager who tracks KPIs and keeps the work on track. Book a call.';
+
+const site = Astro.site!;
+
+// Social profiles live in src/data/social.ts (shared with the footer); only networks with a URL are listed.
+const socialProfiles = socialWithUrls.map((p) => p.url);
+
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Strategic Assistant Staffing',
+  alternateName: 'SAS',
+  url: site.href,
+  logo: new URL(logo.src, site).href,
+  email: 'info@strategic-assistant.com',
+  telephone: '+1-248-654-8439',
+  ...(socialProfiles.length ? { sameAs: socialProfiles } : {}),
+};
+---
+
+<BaseLayout title={title} description={description}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(organization)} />
+  <HeroFounders />
+  <ProofBar />
+  <Problem />
+  <SasModel />
+  <Roles />
+  <MultiLocation />
+  <CostComparison />
+  <HowItWorks />
+  <HumanSkillAi />
+  <Testimonials />
+  <Faq />
+  <CtaBand />
+</BaseLayout>

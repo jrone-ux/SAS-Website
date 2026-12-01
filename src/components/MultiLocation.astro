@@ -1,0 +1,217 @@
+---
+/**
+ * Home §6 "Multi-location and franchise teams" (content/site-content.md).
+ * One large glass band (§5.2 card recipe). Left: heading block, copy and the primary "Book a call".
+ * Right: the three points as small static rows. Behind it all, a slow "location network": white nodes
+ * joined by thin lines, with points of light travelling between them (one standard, every location).
+ * The network is masked away from the text column so it never sits behind body copy.
+ * Motion is CSS only, white only, decorative (aria-hidden), paused off-screen via data-ambient, and
+ * switched off under prefers-reduced-motion.
+ */
+// TODO(confirm): whether a franchise client can be named in this section (content file [CONFIRM]).
+import SectionHeading from './SectionHeading.astro';
+
+// Location nodes on a 1200 × 560 canvas: x, y, pulse delay (s).
+const nodes: [number, number, number][] = [
+  [560, 70, 0], [760, 40, 1.6], [980, 90, 2.9], [1150, 50, 0.8],
+  [640, 250, 2.2], [870, 210, 0.4], [1090, 280, 3.3],
+  [560, 470, 1.1], [790, 420, 2.6], [1010, 500, 0.2], [1170, 420, 1.9],
+  [700, 330, 3.0],
+];
+// Curved links: [from, to, bend].
+const links: [number, number, number][] = [
+  [0, 1, -24], [1, 2, -20], [2, 3, -18], [0, 4, 30], [1, 5, 26], [2, 6, 24], [4, 5, -22], [5, 6, 20],
+  [4, 7, 30], [5, 8, -26], [6, 9, 22], [6, 10, -20], [7, 8, -18], [8, 9, 20], [9, 10, -16], [11, 4, -20],
+  [11, 7, 24], [3, 10, 40],
+];
+// Points of light travelling along some links.
+const flows: { link: number; dur: number; delay: number }[] = [
+  { link: 0, dur: 4.5, delay: 0 }, { link: 4, dur: 5, delay: 1.2 }, { link: 7, dur: 4.5, delay: 2.4 },
+  { link: 9, dur: 5.5, delay: 0.6 }, { link: 13, dur: 5, delay: 3 }, { link: 11, dur: 6, delay: 1.8 },
+  { link: 15, dur: 5, delay: 3.8 }, { link: 2, dur: 5.5, delay: 2 },
+];
+const path = ([a, b, bend]: [number, number, number]) => {
+  const [x1, y1] = nodes[a];
+  const [x2, y2] = nodes[b];
+  return `M${x1} ${y1} Q${(x1 + x2) / 2} ${(y1 + y2) / 2 + bend} ${x2} ${y2}`;
+};
+
+const points = [
+  {
+    text: 'A playbook for each role',
+    icon: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>', // book-open
+  },
+  {
+    text: 'The same KPIs and reporting at every location',
+    icon: '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>', // bar-chart-3
+  },
+  {
+    text: 'An Account Manager tracking performance',
+    icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>', // user-check
+  },
+];
+---
+
+<section class="multi section" aria-labelledby="multi-title" data-ambient>
+  <div class="container">
+    <div class="panel multi__band reveal">
+      <div class="panel__inner multi__inner">
+        <svg class="network" viewBox="0 0 1200 560" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+          <g class="network__links">
+            {links.map((l, i) => <path d={path(l)} pathLength="100" style={`transition-delay:${(i % 6) * 90}ms`} />)}
+          </g>
+          <g class="network__flows">
+            {flows.map((f) => (
+              <path d={path(links[f.link])} pathLength="100" style={`animation-duration:${f.dur}s;animation-delay:${f.delay}s`} />
+            ))}
+          </g>
+          <g>
+            {nodes.map(([x, y, d]) => (
+              <g>
+                <circle class="network__ring" cx={x} cy={y} r="4" style={`animation-delay:${d}s`} />
+                <circle class="network__dot" cx={x} cy={y} r="3.5" />
+              </g>
+            ))}
+          </g>
+        </svg>
+
+        <div class="multi__copy">
+          <SectionHeading
+            id="multi-title"
+            align="left"
+            overline="For multi-location and franchise teams"
+            title="Running more than one location?"
+            lead="SAS sets up the same role, tools and reporting at every location. Regional managers get one standard across the group, and every location gets a trained Virtual Assistant with an Account Manager behind them."
+          />
+          <div class="multi__cta">
+            <a class="btn-primary" href="/contact">Book a call<span class="sheen" aria-hidden="true"></span></a>
+          </div>
+        </div>
+
+        <ul class="multi__points">
+          {points.map((p, i) => (
+            <li class="multi__point reveal" data-stagger={i + 1}>
+              <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={p.icon} /></span>
+              <span class="multi__point-text">{p.text}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .multi__inner {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+    gap: var(--space-10);
+    padding: var(--space-12) var(--space-11);
+    /* A soft white light on the network side, so the band isn't a flat panel. */
+    background:
+      radial-gradient(60% 80% at 85% 45%, var(--white-06), transparent 70%),
+      linear-gradient(180deg, var(--surface-2), var(--surface-1));
+  }
+  .multi__copy,
+  .multi__points { position: relative; z-index: 1; }
+
+  /* ---------- Location network (background) ---------- */
+  .network {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    /* Fade the network out towards the text column so it never sits behind body copy. */
+    -webkit-mask-image: linear-gradient(to right, transparent 42%, #000 72%);
+    mask-image: linear-gradient(to right, transparent 42%, #000 72%);
+  }
+  .network__links path {
+    fill: none;
+    stroke: var(--white-12);
+    stroke-width: 1;
+  }
+  /* Lines draw themselves in when the band first scrolls into view (JS only; reduced motion shows them drawn). */
+  html:global(.js) .network__links path {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    transition: stroke-dashoffset 1.8s var(--ease-out);
+  }
+  html:global(.js) .multi__band:global(.is-visible) .network__links path { stroke-dashoffset: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    html:global(.js) .network__links path { stroke-dashoffset: 0; }
+  }
+
+  .network__flows path {
+    fill: none;
+    stroke: #FFFFFF;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 9 200;
+    stroke-dashoffset: 110;
+    filter: drop-shadow(0 0 4px rgba(255,255,255,.9));
+    animation: flow 5s linear infinite;
+  }
+  @keyframes flow { to { stroke-dashoffset: -10; } }
+
+  .network__dot {
+    fill: #FFFFFF;
+    filter: drop-shadow(0 0 5px rgba(255,255,255,.8));
+  }
+  .network__ring {
+    fill: none;
+    stroke: var(--white-35);
+    stroke-width: 1;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ping 4s var(--ease-out) infinite;
+  }
+  @keyframes ping {
+    0% { transform: scale(1); opacity: .9; }
+    70%, 100% { transform: scale(4.5); opacity: 0; }
+  }
+
+  /* ---------- Copy ---------- */
+  .multi__copy :global(.heading__title) { max-width: 16ch; }
+  .multi__copy :global(.heading__lead) { max-width: 520px; }
+  .multi__cta { margin-top: var(--space-8); }
+
+  /* ---------- Points: small glass rows over the network ---------- */
+  .multi__points { display: grid; gap: var(--space-3); }
+  .multi__point {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--white-12);
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(20,20,20,.92), rgba(10,10,10,.92));
+    box-shadow: inset 0 1px 0 var(--white-10), 0 20px 40px -20px rgba(0,0,0,.8);
+  }
+  .multi__point-text {
+    font: 500 var(--fs-body)/1.45 var(--font-body);
+    color: var(--text-strong);
+  }
+
+  /* ---------- Tablet and phones: one column; the network moves to the bottom, around the points ---------- */
+  @media (max-width: 1023.98px) {
+    .multi__inner {
+      grid-template-columns: 1fr;
+      gap: var(--space-8);
+      padding: var(--space-11) var(--space-9);
+    }
+    .network {
+      -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,.6) 30%, transparent 48%);
+      mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,.6) 30%, transparent 48%);
+    }
+  }
+  @media (max-width: 767.98px) {
+    .multi__inner { padding: var(--space-9) var(--space-6); }
+  }
+  @media (max-width: 479.98px) {
+    .multi__inner { padding: var(--space-8) var(--space-5); }
+    .multi__cta .btn-primary { width: 100%; }
+    .multi__point { padding: var(--space-3) var(--space-4); }
+  }
+</style>
