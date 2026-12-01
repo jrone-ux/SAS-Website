@@ -4,7 +4,7 @@
  * /roles/customer-service, /roles/bookkeeping ): one template, data from src/data/roles.ts
  * (content/site-content.md, section by section).
  *
- * Order (trimmed 2026-11-30): hero with the Virtual Assistant's photo → proof bar (or Bookkeeping's trust strip) →
+ * Order (trimmed 2026-11-30; proof bar removed 2026-12-01): hero with the Virtual Assistant's photo → (Bookkeeping only: trust strip) →
  * what they handle + tools → who we hire + Account Manager → cost comparison / pricing → client experience → FAQ →
  * closing call to action. "Common challenges" was cut.
  *
@@ -14,7 +14,6 @@
 import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
-import ProofBar from '../../components/ProofBar.astro';
 import RolePortrait from '../../components/role/RolePortrait.astro';
 import RoleTrust from '../../components/role/RoleTrust.astro';
 import RoleWork from '../../components/role/RoleWork.astro';
@@ -65,7 +64,6 @@ const hasResults = hasStory || role.results.videos;
     <RolePortrait slot="media" title={role.meet.title} photo={role.meet.photo} alt={role.meet.alt} />
   </PageHero>
 
-  {role.proof && <ProofBar />}
   {role.trust && <RoleTrust label={role.trust.label} copy={role.trust.copy} />}
 
   <RoleWork

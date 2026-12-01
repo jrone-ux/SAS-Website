@@ -1,12 +1,14 @@
 /**
  * Copy for the five role pages ( /roles/<slug> ), taken from content/site-content.md section by section.
  * One template (src/pages/roles/[slug].astro) renders every page from this data. Sections a page doesn't have
- * are left out (e.g. Bookkeeping has a trust strip instead of the proof bar, pricing instead of a cost comparison,
+ * are left out (e.g. Bookkeeping has a trust strip under the hero, pricing instead of a cost comparison,
  * and no Account Manager section).
  *
  * Trimmed on 2026-11-30 at SAS's request (too many cards, too close to the old site): "Common challenges" is cut,
  * "Meet your Virtual Assistant" is the hero photo and caption (its copy line is dropped), and Tools sit inside
  * "What they handle". The full copy is still in content/site-content.md.
+ * The sitewide proof bar was removed from the role pages on 2026-12-01 (SAS: use it only where needed; it is the
+ * same boilerplate on every page, and its numbers are still unconfirmed). It stays on the home page.
  *
  * [CONFIRM] items from the content file are kept out of the copy and listed in `confirm` per page; the template
  * writes them as TODO(confirm) comments. FAQ questions whose answer is still [CONFIRM] are not shown.
@@ -21,7 +23,7 @@ import booksPortrait from '../assets/roles/bookkeeping-portrait.jpg';
 export type IconName =
   | 'target' | 'send' | 'filter' | 'database' | 'trending' | 'calendar' | 'plane' | 'search' | 'checklist'
   | 'users' | 'file' | 'image' | 'video' | 'grid' | 'message' | 'chart' | 'megaphone' | 'inbox' | 'phoneOut'
-  | 'ticket' | 'check' | 'package' | 'scale' | 'receipt' | 'card' | 'wallet' | 'shield';
+  | 'ticket' | 'check' | 'package' | 'scale' | 'receipt' | 'card' | 'wallet' | 'clock' | 'shield';
 
 export interface Price { value: string; period?: string; note: string }
 
@@ -30,8 +32,6 @@ export interface RolePage {
   name: string;
   seo: { title: string; description: string };
   hero: { overline: string; title: string; shimmer: string; lead: string };
-  /** Sitewide proof bar (every role page except Bookkeeping, which has `trust` instead). */
-  proof?: boolean;
   trust?: { label: string; copy: string };
   meet: { title: string; photo: ImageMetadata; alt: string };
   tools: { title: string; groups: { name: string; items: string[] }[] };
@@ -75,7 +75,6 @@ export const rolePages: RolePage[] = [
       shimmer: 'predictable sales pipeline',
       lead: 'Your sales Virtual Assistant handles outbound prospecting, LinkedIn and email outreach, lead qualification and CRM updates, so you spend your time on conversations that close.',
     },
-    proof: true,
     meet: {
       title: 'Your Sales & Business Development specialist',
       photo: salesPortrait,
@@ -155,7 +154,6 @@ export const rolePages: RolePage[] = [
       shimmer: 'organized and focused',
       lead: 'Your Executive Assistant manages your schedule, inbox and daily operations, so you spend your hours on the work only you can do.',
     },
-    proof: true,
     meet: {
       title: 'Your General Executive Assistant',
       photo: execPortrait,
@@ -233,7 +231,6 @@ export const rolePages: RolePage[] = [
       shimmer: 'Grow your brand',
       lead: 'Your marketing Virtual Assistant creates content, runs your platforms and supports your campaigns, so your brand shows up every week, not just when you have time.',
     },
-    proof: true,
     meet: {
       title: 'Your Marketing & Social Media specialist',
       photo: marketingPortrait,
@@ -317,7 +314,6 @@ export const rolePages: RolePage[] = [
       shimmer: 'better customer experience',
       lead: 'Your customer service Virtual Assistant answers inquiries, works your support tickets and follows up with customers, so nothing slips through.',
     },
-    proof: true,
     meet: {
       title: 'Your Customer Service specialist',
       photo: servicePortrait,
