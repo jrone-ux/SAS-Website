@@ -1,0 +1,52 @@
+---
+/**
+ * How It Works ( /how-it-works ), content/site-content.md "How It Works".
+ * Order: hero → the five steps (sticky visual frame + numbered rail) → Account Manager + guarantee → closing call
+ * to action.
+ *
+ * TODO(confirm): the FAQ (content §5) is left off until SAS answers three of its four questions: whether there is
+ * an upfront fee (the live site says both "no upfront fees" and "a one-time recruitment fee"), the contract length
+ * and notice period, and whether a client can add another Virtual Assistant later. The fourth ("How soon will my
+ * Virtual Assistant be productive?") repeats step 04. Add <Faq> back once the answers are confirmed.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import HowSteps from '../components/how/HowSteps.astro';
+import HowAccount from '../components/how/HowAccount.astro';
+import CtaBand from '../components/CtaBand.astro';
+
+const site = 'https://strategic-assistant.com';
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+    { '@type': 'ListItem', position: 2, name: 'How It Works', item: `${site}/how-it-works` },
+  ],
+};
+---
+
+<BaseLayout
+  title="How It Works: Hiring a Virtual Assistant With SAS"
+  description="Five steps from discovery call to a fully onboarded Filipino Virtual Assistant: matching, interviews, 40 hours of training and ongoing Account Manager support."
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(breadcrumbs)} />
+
+  <PageHero
+    overline="The SAS blueprint"
+    title="How SAS finds, trains and manages your Virtual Assistant"
+    shimmer="finds, trains and manages"
+    lead="Finding and working with the right Virtual Assistant should be simple, structured and built for growth. Here’s exactly what happens, from your first call onward."
+  >
+    <a class="btn-primary" href="/contact">Book a call<span class="sheen" aria-hidden="true"></span></a>
+  </PageHero>
+
+  <HowSteps />
+  <HowAccount />
+
+  <CtaBand
+    headline="Start with one call."
+    shimmer="one call."
+    copy="Tell us where your time goes. We’ll show you which role fits and what happens next."
+  />
+</BaseLayout>

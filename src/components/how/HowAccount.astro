@@ -1,0 +1,112 @@
+---
+/**
+ * How It Works §3 "Your Account Manager" + §4 "Guarantee" (content/site-content.md), merged into one section.
+ * Left: the section heading and the six things an Account Manager does, as divider rows with a gold outline icon
+ * (no cards), two per row on desktop. Right: the replacement guarantee as this section's one featured card
+ * (DESIGN.md §5.3).
+ */
+import SectionHeading from '../SectionHeading.astro';
+import { icons } from '../../data/icons';
+import type { IconName } from '../../data/roles';
+
+const duties: { text: string; icon: IconName }[] = [
+  { text: 'KPI tracking and reporting', icon: 'chart' },
+  { text: 'Daily alignment and end-of-day reports', icon: 'checklist' },
+  { text: 'Coaching and performance management', icon: 'users' },
+  { text: 'Process improvements focused on measurable results', icon: 'trending' },
+  { text: 'Weekly performance audits', icon: 'search' },
+  { text: 'A quarterly growth strategy session', icon: 'target' },
+];
+---
+
+<section class="am section" aria-labelledby="am-title">
+  <div class="container am__grid">
+    <div>
+      <SectionHeading id="am-title" align="left" overline="Your Account Manager" title="What your Account Manager does" />
+      <ul class="am__list">
+        {duties.map((d, i) => (
+          <li class="am__item reveal" data-stagger={i % 2}>
+            <svg class="am__icon" viewBox="0 0 24 24" aria-hidden="true" set:html={icons[d.icon]} />
+            <span>{d.text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="am__guarantee panel panel--featured reveal" data-stagger="1">
+      <div class="panel__inner am__guarantee-inner">
+        <span class="icon-tile icon-tile--featured" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={icons.shield} /></span>
+        <p class="am__overline">Replacement guarantee</p>
+        <h3 class="am__title">If it isn’t the right fit, we fix it.</h3>
+        {/* TODO(confirm): the replacement guarantee's terms and time limit. */}
+        <p class="am__copy">Our replacement guarantee covers a re-match and re-onboarding at no added cost.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .am__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: var(--space-10);
+    align-items: end;
+  }
+  .am__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-8);
+    margin-top: var(--space-9);
+  }
+  .am__item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-5) 0;
+    border-top: 1px solid var(--white-10);
+    font: 500 var(--fs-body)/1.5 var(--font-body);
+    color: var(--text-strong);
+  }
+  .am__icon {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    fill: none;
+    stroke: var(--gold-text);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .am__guarantee-inner { padding: var(--space-9) var(--space-8); }
+  .am__overline {
+    margin-top: var(--space-6);
+    font: 500 13px/1.2 var(--font-display);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .am__title {
+    margin-top: var(--space-3);
+    font: 600 clamp(1.5rem, 2.4vw, 2rem)/1.2 var(--font-display);
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+  .am__copy {
+    margin-top: var(--space-4);
+    font: 400 var(--fs-body)/1.65 var(--font-body);
+    color: var(--text-featured);
+  }
+
+  @media (max-width: 1023.98px) {
+    .am__grid { grid-template-columns: 1fr; gap: var(--space-9); }
+    .am__guarantee { max-width: 640px; }
+  }
+  @media (max-width: 767.98px) {
+    .am__list { grid-template-columns: 1fr; margin-top: var(--space-8); }
+    .am__item { padding: var(--space-4) 0; }
+    .am__guarantee-inner { padding: var(--space-7) var(--space-6); }
+  }
+</style>

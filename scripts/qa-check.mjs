@@ -121,7 +121,8 @@ for (const prof of profiles) {
     const dupIds = Object.entries(ids).filter(([, n]) => n > 1).map(([k]) => k);
     const noAlt = [...document.querySelectorAll('img:not([alt])')].map((i) => i.src.slice(-40));
     const broken = [...document.querySelectorAll('img')].filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.currentSrc.slice(-60) || i.src.slice(-60));
-    const unloaded = [...document.querySelectorAll('img')].filter((i) => !i.complete).map((i) => i.src.slice(-50));
+    // Images inside display:none (e.g. a desktop-only or phone-only copy of a visual) never load lazily, by design.
+    const unloaded = [...document.querySelectorAll('img')].filter((i) => !i.complete && i.getClientRects().length > 0).map((i) => i.src.slice(-50));
     const oversized = [...document.querySelectorAll('img')].filter((i) => i.complete && i.naturalWidth && i.getBoundingClientRect().width > 0)
       .map((i) => ({ src: decodeURIComponent(i.currentSrc).split('/').pop().slice(0, 50), natural: i.naturalWidth, need: Math.round(i.getBoundingClientRect().width * devicePixelRatio) }))
       .filter((x) => x.natural > x.need * 1.8 && x.natural - x.need > 300);

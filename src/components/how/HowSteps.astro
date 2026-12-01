@@ -1,0 +1,449 @@
+---
+/**
+ * How It Works §2 "The five steps" (content/site-content.md).
+ * TODO(confirm): this merged order of the five steps; it combines the three different versions on the live site.
+ *
+ * Desktop (≥ 1024px): the steps scroll on the right with a numbered rail (Sora numerals in --gold-text, joined by a
+ * thin line, as on the home page). On the left, a sticky frame, centred on the screen, shows the current step's
+ * visual. Each step is exactly as tall as the frame, with its text centred, so the step beside the frame is always
+ * the step it shows: a step becomes current when its text passes the halfway point to the previous step's, and the
+ * rail's light follows the scroll so it reaches each number at that same moment. Every visual is a photo from the
+ * SAS shoots (2026-11-20 except step 04's training session, 2025-06-27).
+ * Below 1024px: no sticky frame; each step shows its visual inline, above its text.
+ * Without JavaScript the frame rests on step 01 and the rail is fully lit. DESIGN.md §9: transform and opacity
+ * only, reduced motion respected (global rule), nothing moves the text.
+ */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { icons } from '../../data/icons';
+import ryan from '../../assets/how/discovery-call-ryan.jpg';
+import shortlist from '../../assets/how/matching-shortlist.jpg';
+import interviews from '../../assets/how/interviews-candidate.jpg';
+import training from '../../assets/how/training-session.jpg';
+import team from '../../assets/how/ongoing-support-team.jpg';
+
+interface Photo { src: ImageMetadata; alt: string; position: string; caption?: string }
+interface Step {
+  label: string;
+  title: string;
+  subhead?: string;
+  copy: string;
+  photo: Photo;
+  /** Step 03: what happens after the interviews. */
+  outcomes?: { good: string; retry: string };
+  /** Step 05: the three kinds of support. */
+  points?: { name: string; text: string }[];
+  cta?: boolean;
+}
+
+const steps: Step[] = [
+  {
+    label: 'Start here',
+    title: 'Discovery call',
+    subhead: 'Uncover where a Virtual Assistant fits.',
+    copy: 'On a short call, we learn about your business, your goals and where work is getting stuck. Together we agree which role, or roles, will take the most off your plate.',
+    // TODO(confirm): Ryan's consent for this photo (2026-11-20 shoot, _MG_4053).
+    photo: { src: ryan, alt: 'Ryan Angott, President of SAS, in the SAS polo, arms crossed and smiling', position: '50% 18%', caption: 'Your call is with Ryan Angott, President of SAS.' },
+    cta: true,
+  },
+  {
+    label: 'Matching',
+    title: 'We search so you don’t have to',
+    copy: 'We review 250+ applicants for your role, test their skills and shortlist from the top 1%. Most roles are matched in 7–10 days.',
+    // TODO(confirm): names and consent for the three team members pictured (2026-11-20 shoot, _MG_4144).
+    photo: { src: shortlist, alt: 'Three SAS team members in SAS jackets standing together and smiling', position: '50% 30%' },
+  },
+  {
+    label: 'Meet your match',
+    title: 'Interviews',
+    subhead: 'It’s time to meet the candidates.',
+    copy: 'You interview a curated shortlist and assess skills, experience, communication and fit.',
+    // TODO(confirm): name and consent for the team member pictured (2026-11-20 shoot, _MG_3950).
+    photo: { src: interviews, alt: 'An SAS Virtual Assistant in the SAS polo, arms crossed and smiling', position: '50% 22%' },
+    outcomes: { good: 'we move straight to onboarding.', retry: 'we take your feedback and keep searching.' },
+  },
+  {
+    label: 'Get started',
+    title: 'Training and onboarding',
+    subhead: 'Set up for success from day one.',
+    copy: 'Your Virtual Assistant completes 40 hours of training in your systems and workflows. Your Account Manager joins a new-hire onboarding session to capture your communication channels, working hours, expectations and workflows.',
+    // TODO(confirm): consent for the team members pictured (2025-06-27 shoot, _MG_7263).
+    photo: { src: training, alt: 'An SAS team lead presenting to Virtual Assistants working on laptops around a conference table', position: '50% 60%' },
+  },
+  {
+    label: 'Ongoing support',
+    title: 'Account management',
+    subhead: 'We stay connected beyond day one.',
+    copy: 'Your Account Manager checks in during the first week and stays your go-to contact at SAS.',
+    // TODO(confirm): names and consent for the team members pictured with Ryan (2026-11-20 shoot, _MG_4075).
+    photo: { src: team, alt: 'Ryan Angott with members of the SAS team on a sofa, all in SAS polos', position: '50% 55%' },
+    points: [
+      { name: 'Performance check-ins', text: 'regular reviews against the KPIs you set.' },
+      { name: 'Coaching and guidance', text: 'ongoing coaching for your Virtual Assistant.' },
+      { name: 'Ongoing client support', text: 'one contact for questions, changes and new needs.' },
+    ],
+  },
+];
+
+const num = (i: number) => String(i + 1).padStart(2, '0');
+const stageSizes = '(max-width: 1279.98px) 42vw, 500px';
+const inlineSizes = '(max-width: 767.98px) calc(100vw - 32px), 640px';
+const refreshIcon = '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>';
+---
+
+<section class="journey section" aria-labelledby="journey-title" data-journey>
+  <div class="container">
+    <h2 id="journey-title" class="visually-hidden">The five steps</h2>
+
+    <div class="journey__grid">
+      {/* Sticky frame (desktop only). Its visuals duplicate the inline ones below, which phones use instead. */}
+      <div class="journey__stage">
+        <div class="stage">
+          {steps.map((s, i) => (
+            <figure class:list={['stage__item', { 'is-current': i === 0 }]} data-step={i}>
+              <Picture src={s.photo.src} formats={['avif', 'webp']} widths={[480, 720, 960]} sizes={stageSizes}
+                alt={s.photo.alt} class="stage__img" style={`object-position:${s.photo.position}`} loading="lazy" />
+              <span class="stage__chip">{num(i)} · {s.label}</span>
+              {s.photo.caption && <figcaption class="stage__caption">{s.photo.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      </div>
+
+      <div class="journey__steps">
+        <span class="journey__rail" aria-hidden="true"><span class="journey__fill"></span></span>
+        <ol class="journey__list">
+        {steps.map((s, i) => (
+          <li class:list={['jstep', { 'is-current': i === 0 }]} data-step={i}>
+            <span class="jstep__num" aria-hidden="true">{num(i)}</span>
+            <div class="jstep__body reveal">
+              <figure class="jstep__media">
+                <Picture src={s.photo.src} formats={['avif', 'webp']} widths={[400, 640, 960]} sizes={inlineSizes}
+                  alt={s.photo.alt} class="jstep__img" style={`object-position:${s.photo.position}`} loading="lazy" />
+                {s.photo.caption && <figcaption class="stage__caption">{s.photo.caption}</figcaption>}
+              </figure>
+
+              <p class="jstep__label"><span class="visually-hidden">Step {i + 1}: </span>{s.label}</p>
+              <h3 class="jstep__title">{s.title}</h3>
+              {s.subhead && <p class="jstep__subhead">{s.subhead}</p>}
+              <p class="jstep__copy">{s.copy}</p>
+
+              {s.outcomes && (
+                <ul class="jstep__outcomes">
+                  <li>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.check} />
+                    <span><strong>Good match:</strong> {s.outcomes.good}</span>
+                  </li>
+                  <li>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" set:html={refreshIcon} />
+                    <span><strong>Not the right match:</strong> {s.outcomes.retry}</span>
+                  </li>
+                </ul>
+              )}
+
+              {s.points && (
+                <ul class="jstep__points">
+                  {s.points.map((p) => <li><strong>{p.name}:</strong> {p.text}</li>)}
+                </ul>
+              )}
+
+              {s.cta && (
+                <a class="btn-primary btn-primary--sm jstep__cta" href="/contact">Book a call<span class="sheen" aria-hidden="true"></span></a>
+              )}
+            </div>
+          </li>
+        ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* Scroll sync. Step i becomes current when the halfway point between step i-1's text and step i's text reaches
+     the middle of the screen (where the sticky frame is centred): the frame shows its visual, the rail's light
+     arrives at its number at that same moment, and in between the light follows the scroll. */
+  document.querySelectorAll<HTMLElement>('[data-journey]').forEach((section) => {
+    section.classList.add('journey--live');
+    const steps = [...section.querySelectorAll<HTMLElement>('.jstep')];
+    const bodies = steps.map((s) => s.querySelector<HTMLElement>('.jstep__body')!);
+    const nums = steps.map((s) => s.querySelector<HTMLElement>('.jstep__num')!);
+    const frames = [...section.querySelectorAll<HTMLElement>('.stage__item')];
+    const track = section.querySelector<HTMLElement>('.journey__steps')!;
+    const rail = section.querySelector<HTMLElement>('.journey__rail')!;
+    const mid = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+    let current = -1;
+
+    const setCurrent = (n: number) => {
+      if (n === current) return;
+      current = n;
+      steps.forEach((s, i) => {
+        s.classList.toggle('is-current', i === n);
+        s.classList.toggle('is-done', i < n);
+      });
+      frames.forEach((f, i) => f.classList.toggle('is-current', i === n));
+    };
+
+    const update = () => {
+      const screenMid = window.innerHeight / 2;
+      const trackTop = track.getBoundingClientRect().top;
+      const text = bodies.map(mid);                          // screen positions of each step's text
+      const node = nums.map((el) => mid(el) - trackTop);     // rail positions of each number
+      const enter = text.map((y, i) => (i === 0 ? y : (text[i - 1] + y) / 2));
+
+      let n = 0;
+      for (let i = 1; i < enter.length; i++) if (enter[i] <= screenMid) n = i;
+
+      let lit = node[n];
+      if (n < node.length - 1 && enter[n] < screenMid) {
+        const t = Math.min(1, (screenMid - enter[n]) / (enter[n + 1] - enter[n]));
+        lit = node[n] + t * (node[n + 1] - node[n]);
+      }
+      const span = node[node.length - 1] - node[0];
+      rail.style.top = `${node[0]}px`;
+      rail.style.height = `${span}px`;
+      rail.style.setProperty('--progress', span > 0 ? String((lit - node[0]) / span) : '0');
+      setCurrent(n);
+    };
+
+    let queued = false;
+    const schedule = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; update(); });
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(track);
+    update();
+  });
+</script>
+
+<style>
+  .journey { padding-top: var(--space-6); }
+
+  .journey__grid {
+    /* The frame's height: every step on desktop is this tall too, so one step sits beside the frame at a time. */
+    --frame-h: min(72vh, 620px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: var(--space-12);
+    align-items: start;
+  }
+
+  /* ---------- Sticky frame ---------- */
+  .journey__stage {
+    position: sticky;
+    top: calc((100vh - var(--frame-h)) / 2);
+  }
+  .stage {
+    position: relative;
+    width: min(100%, calc(var(--frame-h) * .8));
+    height: var(--frame-h);
+    margin-inline: auto;
+    border-radius: var(--radius-media);
+    border: 1px solid var(--white-10);
+    overflow: hidden;
+    background: var(--surface-1);
+    box-shadow: 0 30px 80px -30px rgba(255,255,255,.14);
+  }
+  .stage__item {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    transform: scale(1.04);
+    transition: opacity 700ms var(--ease-out), transform 1200ms var(--ease-out);
+  }
+  .stage__item.is-current { opacity: 1; transform: none; }
+  .stage__img, .jstep__img { width: 100%; height: 100%; object-fit: cover; }
+
+  .stage__chip {
+    position: absolute;
+    top: var(--space-5);
+    left: var(--space-5);
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--white-16);
+    background: rgba(7,7,7,.72);
+    font: 500 13px/1.2 var(--font-display);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--text-strong);
+  }
+  .stage__caption {
+    position: absolute;
+    inset: auto 0 0;
+    padding: var(--space-12) var(--space-6) var(--space-6);
+    background: linear-gradient(to top, rgba(7,7,7,.92), rgba(7,7,7,.6) 50%, transparent);
+    font: 500 var(--fs-body)/1.45 var(--font-display);
+    color: var(--text-primary);
+  }
+
+  /* ---------- Steps and rail ---------- */
+  .journey__steps { --node: 52px; }
+  .jstep {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--node) minmax(0, 1fr);
+    column-gap: var(--space-7);
+    /* Tall enough that each step holds the frame for a moment; the content sits in the middle of that space and
+       the number lines up with the step's label. */
+    min-height: var(--frame-h);
+    align-content: center;
+    align-items: start;
+  }
+
+  /* The rail: one dim track from the first number's centre to the last's, and a light that fills it down to
+     the current step. The script measures and places both; without it the rail stays hidden. */
+  .journey__steps { position: relative; }
+  .journey__list { margin: 0; padding: 0; list-style: none; }
+  .journey__rail {
+    position: absolute;
+    left: calc(var(--node) / 2);
+    top: 0;
+    width: 1px;
+    height: 0;
+    margin-left: -0.5px;
+    background: var(--white-12);
+    pointer-events: none;
+    display: none;
+  }
+  .journey--live .journey__rail { display: block; }
+  .journey__fill {
+    position: absolute;
+    inset: 0 auto 0 -0.5px;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, rgba(255,255,255,.35), #FFFFFF);
+    box-shadow: 0 0 10px rgba(255,255,255,.6);
+    transform-origin: center top;
+    transform: scaleY(var(--progress, 0));
+  }
+
+  .jstep__num {
+    position: relative;
+    z-index: 1;
+    margin-top: -14px;
+    display: grid;
+    place-items: center;
+    width: var(--node);
+    height: var(--node);
+    border-radius: 50%;
+    border: 1px solid var(--white-35);
+    background: linear-gradient(180deg, var(--surface-3), var(--surface-1));
+    box-shadow: inset 0 1px 0 var(--white-14), var(--glow-1);
+    font: 600 16px/1 var(--font-display);
+    color: var(--gold-text);
+    font-variant-numeric: tabular-nums;
+    transition: color var(--dur-base), border-color var(--dur-base), box-shadow var(--dur-base);
+  }
+
+  /* With the script running, steps ahead of the current one rest dim. */
+  .journey--live .jstep:not(.is-current):not(.is-done) .jstep__num {
+    border-color: var(--white-16);
+    box-shadow: inset 0 1px 0 var(--white-10);
+    color: var(--text-muted);
+  }
+  .journey--live .jstep__body { transition: opacity 600ms var(--ease-out); }
+  .journey--live .jstep:not(.is-current) .jstep__body { opacity: .45; }
+
+  .jstep__media { display: none; margin: 0; }
+
+  .jstep__label {
+    font: 500 13px/1.2 var(--font-display);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .jstep__title {
+    margin-top: var(--space-3);
+    font: 600 clamp(1.75rem, 2.8vw, 2.25rem)/1.15 var(--font-display);
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+  .jstep__subhead {
+    margin-top: var(--space-3);
+    font: 500 var(--fs-lead)/1.45 var(--font-display);
+    color: var(--text-strong);
+  }
+  .jstep__copy {
+    max-width: 52ch;
+    margin-top: var(--space-4);
+    font: 400 var(--fs-body)/1.65 var(--font-body);
+    color: var(--text-body);
+  }
+
+  .jstep__outcomes, .jstep__points {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 52ch;
+    margin-top: var(--space-6);
+  }
+  .jstep__outcomes li {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    font: 400 var(--fs-card)/1.6 var(--font-body);
+    color: var(--text-body);
+  }
+  .jstep__outcomes svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    fill: none;
+    stroke: var(--gold-text);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .jstep__points { gap: 0; }
+  .jstep__points li {
+    padding: var(--space-3) 0;
+    border-top: 1px solid var(--white-10);
+    font: 400 var(--fs-card)/1.6 var(--font-body);
+    color: var(--text-body);
+  }
+  .jstep__points li:last-child { border-bottom: 1px solid var(--white-10); }
+  .jstep strong { font-weight: 600; color: var(--text-primary); }
+  .jstep__cta { margin-top: var(--space-7); }
+
+  /* ---------- Below 1024px: no sticky frame, inline visuals, a plain vertical timeline ---------- */
+  @media (max-width: 1023.98px) {
+    .journey__grid { grid-template-columns: 1fr; }
+    .journey__stage { display: none; }
+    .journey__steps { max-width: 640px; margin-inline: auto; }
+    .jstep, .jstep:first-child {
+      min-height: 0;
+      align-content: start;
+      column-gap: var(--space-5);
+      padding-bottom: var(--space-11);
+    }
+    .jstep:last-child { padding-bottom: 0; }
+    .jstep__num { margin-top: 0; }
+    .journey--live .jstep:not(.is-current) .jstep__body { opacity: 1; }
+    .jstep__media {
+      display: block;
+      position: relative;
+      aspect-ratio: 4 / 3;
+      margin-bottom: var(--space-6);
+      border-radius: var(--radius-media);
+      border: 1px solid var(--white-10);
+      overflow: hidden;
+      background: var(--surface-1);
+    }
+  }
+  @media (max-width: 767.98px) {
+    .journey__steps { --node: 44px; }
+    .jstep, .jstep:first-child { padding-bottom: var(--space-10); column-gap: var(--space-4); }
+    .jstep__num { font-size: 14px; }
+    .jstep__media { aspect-ratio: 1 / 1; }
+    .stage__caption { padding: var(--space-10) var(--space-5) var(--space-5); font-size: var(--fs-card); }
+  }
+  @media (max-width: 479.98px) {
+    /* Phones: the visual and text use the full width; the rail stays as a slim column of numbers. */
+    .jstep__cta { width: 100%; max-width: 360px; }
+  }
+</style>
