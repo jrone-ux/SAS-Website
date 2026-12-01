@@ -273,8 +273,8 @@ export const rolePages: RolePage[] = [
     },
     results: {
       title: 'From cost to revenue engine',
-      story: 'First Hill Marketing needed consistent content but didn’t have the capacity. A dedicated SAS Virtual Assistant now produces graphics and content in monthly batches with little supervision. That let the agency launch a $500 social media package.',
-      quote: { text: 'A perfect fit for our brand voice.', name: 'Darrell Dennis', role: 'Owner, First Hill Marketing' },
+      story: 'A marketing agency needed consistent content but didn’t have the capacity. A dedicated SAS Virtual Assistant now produces graphics and content in monthly batches with little supervision. That let the agency launch a $500 social media package.',
+      quote: { text: 'A perfect fit for our brand voice.', name: 'Darrell', role: 'Owner, marketing agency' },
       videos: true,
     },
     cost: {
@@ -295,7 +295,7 @@ export const rolePages: RolePage[] = [
     cta: { headline: 'Ready to grow your brand consistently?', shimmer: 'brand consistently?' },
     confirm: [
       'name and consent for the Virtual Assistant pictured (2026-11-20 shoot, _MG_4014; the Our Clients page names Loi), and a short video of them',
-      'which client video belongs to the First Hill Marketing story',
+      'which client video belongs to the marketing agency story (Darrell)',
       'cost figures source (US hire range and saving line)',
       'FAQ "Who approves posts before they go live?": the approval process (question hidden until answered)',
     ],

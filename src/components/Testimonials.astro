@@ -3,7 +3,7 @@
  * Home §10 "Client results" (content/site-content.md heading + button).
  * Four client video testimonials from SAS's YouTube channel. The quote and first name on each card are
  * the ones printed on that video's own thumbnail (SAS's own material, not invented).
- * Note: the content file lists three written quotes (Eman Talei, Lisa Lipari, Darrell Dennis); SAS asked
+ * Note: the content file lists three written quotes (Eman, Lisa, Darrell; used on /clients); SAS asked
  * for the YouTube testimonials only here, so those aren't used on this section.
  *
  * Playback stays on the page: clicking a card zooms its thumbnail up into a centred player (a native
@@ -14,9 +14,10 @@
  *
  * Reused on the role pages ("Client experience") with their own overline and title. Anything passed in the default
  * slot (a written client story or quote) sits between the heading and the videos; `videos={false}` leaves the
- * videos out (Bookkeeping has a written quote only).
+ * videos out (Bookkeeping has a written quote only). `allLink={false}` hides the "See client results" button (on /clients
+ * itself).
  */
-// TODO(confirm): full names and companies for Karen, John, Zack and Karen (only first names appear in the videos).
+// Clients appear by first name only, with no business names (SAS's rule, 2026-12-01).
 import { Picture } from 'astro:assets';
 import SectionHeading from './SectionHeading.astro';
 import t1 from '../assets/testimonials/95f1nkghIlQ.jpg';
@@ -28,8 +29,9 @@ interface Props {
   overline?: string;
   title?: string;
   videos?: boolean;
+  allLink?: boolean;
 }
-const { overline = 'Client results', title = 'What our clients say.', videos: showVideos = true } = Astro.props;
+const { overline = 'Client results', title = 'What our clients say.', videos: showVideos = true, allLink = true } = Astro.props;
 // Rendered up front so an empty slot (e.g. a conditional that came out false) leaves no gap.
 const extra = Astro.slots.has('default') ? (await Astro.slots.render('default')).trim() : '';
 
@@ -57,7 +59,7 @@ const videos = [
             aria-label={`Play video: ${v.name}, “${v.quote.replace(/\.$/, '')}”`}
           >
             <div class="panel__inner results__inner">
-              <div class="results__thumb">
+              <div class="results__thumb" data-thumb>
                 <Picture
                   src={v.thumb}
                   formats={['avif', 'webp']}
@@ -83,9 +85,11 @@ const videos = [
       ))}
     </ul>}
 
-    <div class="results__all reveal">
-      <a class="btn-ghost" href="/clients">See client results<span aria-hidden="true">→</span><span class="sheen" aria-hidden="true"></span></a>
-    </div>
+    {allLink && (
+      <div class="results__all reveal">
+        <a class="btn-ghost" href="/clients">See client results<span aria-hidden="true">→</span><span class="sheen" aria-hidden="true"></span></a>
+      </div>
+    )}
   </div>
 
   {showVideos && (
@@ -102,7 +106,9 @@ const videos = [
   const dialog = document.querySelector<HTMLDialogElement>('.player');
   const frame = dialog?.querySelector<HTMLElement>('.player__frame');
   const closeBtn = dialog?.querySelector<HTMLButtonElement>('.player__close');
-  const cards = document.querySelectorAll<HTMLAnchorElement>('.results__card[data-video]');
+  // Any video link on the page opens here (these cards, and the case-study videos on /clients): an <a data-video>
+  // whose thumbnail wrapper is marked [data-thumb].
+  const cards = document.querySelectorAll<HTMLAnchorElement>('a[data-video]');
 
   if (dialog && frame && closeBtn && typeof dialog.showModal === 'function') {
     const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -122,7 +128,7 @@ const videos = [
 
     const open = (card: HTMLAnchorElement) => {
       const id = card.dataset.video!;
-      origin = card.querySelector<HTMLElement>('.results__thumb');
+      origin = card.querySelector<HTMLElement>('[data-thumb]');
       const img = origin?.querySelector('img');
       frame.style.backgroundImage = img?.currentSrc ? `url("${img.currentSrc}")` : '';
 

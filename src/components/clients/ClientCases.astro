@@ -1,0 +1,278 @@
+---
+/**
+ * Clients §2–§5 (content/site-content.md): three case studies and the bookkeeping result, laid out as SAS asked
+ * (2026-12-01, after its old client cards): photo, first name, role and a type-of-business badge, the client's quote,
+ * their video, then Challenge / Solution / Result.
+ * SAS's rule: clients appear by first name only, no business names in the site's text. (The YouTube thumbnails are
+ * SAS's own and carry a small name line; the text around them doesn't.)
+ * Quotes: the longer versions from SAS's own client cards (supplied as screenshots on 2026-12-01).
+ * Videos: SAS's YouTube testimonials Fe3fwPNLorQ (Mike, from the same agency as Eman), e6vxy7xRDp4 (Lisa) and
+ * NaOqIurZrV8 (Darrell). Thumbnails are self-hosted; a click opens the on-page player from Testimonials (the
+ * "Client videos" section on this page); without JS each is a plain link to YouTube.
+ * Avatars: SAS's client photos, cropped square to the face. Greg has no photo or video yet.
+ * TODO(confirm): each client's consent to show their photo.
+ * TODO(confirm): a measurable result for Lisa's case study.
+ * TODO(confirm): the marketing agency case: the live page's $1,500 monthly cost differs from the $2,410 price
+ * used elsewhere.
+ */
+import { Image, Picture } from 'astro:assets';
+import eman from '../../assets/clients/avatars/eman.jpg';
+import lisa from '../../assets/clients/avatars/lisa.jpg';
+import darrell from '../../assets/clients/avatars/darrell.jpg';
+import vEman from '../../assets/testimonials/Fe3fwPNLorQ.jpg';
+import vLisa from '../../assets/testimonials/e6vxy7xRDp4.jpg';
+import vDarrell from '../../assets/testimonials/NaOqIurZrV8.jpg';
+
+const cases = [
+  {
+    label: 'Scaling without bottlenecks',
+    name: 'Eman',
+    role: 'CEO',
+    badge: 'Digital marketing agency',
+    avatar: eman,
+    quote: 'Lizelle and Genesis are a great part of the team, they do so much work and are awesome. Having John means tasks get done the same day, which makes everything so much easier. And Jasmine has become our go-to for pillar pages. We’re really grateful for the support.',
+    video: { id: 'Fe3fwPNLorQ', thumb: vEman, label: 'Mike, from the same agency' },
+    challenge: 'Content production, SEO and web development kept stalling because of time-zone gaps.',
+    solution: 'A dedicated content writer, three SEO specialists and an in-house web developer, with Virtual Assistants embedded in each department.',
+    result: 'The content backlog cleared, work turns around the same day, and leadership spends less time chasing follow-ups.',
+  },
+  {
+    label: 'Focus restored',
+    name: 'Lisa',
+    role: 'Owner',
+    badge: 'Real estate',
+    avatar: lisa,
+    quote: 'My experience with Strategic Assistant Staffing has been exceptionally positive. Their ability to efficiently manage tasks, adapt to various roles, save time, and maintain professionalism has proven invaluable.',
+    video: { id: 'e6vxy7xRDp4', thumb: vLisa, label: 'Lisa' },
+    challenge: 'Admin, social media and data tasks kept Lisa away from her clients.',
+    solution: 'A Virtual Assistant who handles admin, social media scheduling and data organization.',
+    result: 'More of Lisa’s time goes to revenue-generating, client-facing work.',
+  },
+  {
+    label: 'From cost to revenue engine',
+    name: 'Darrell',
+    role: 'Owner',
+    badge: 'Marketing agency',
+    avatar: darrell,
+    quote: 'Wonderful virtual assistant, great energy, better graphics than we produce ourselves, and a perfect fit for our brand voice. We’d recommend her to anyone.',
+    video: { id: 'NaOqIurZrV8', thumb: vDarrell, label: 'Darrell' },
+    challenge: 'The agency didn’t have the capacity to produce content consistently.',
+    solution: 'Loi, a dedicated SAS Virtual Assistant, produces graphics and content in monthly batches with little supervision.',
+    result: 'The agency launched a $500 social media package. Two to three packages produced in one shift cover the Virtual Assistant’s cost, so three clients break even.',
+  },
+];
+---
+
+<section class="cases section" aria-labelledby="cases-title">
+  <div class="container">
+    <h2 id="cases-title" class="visually-hidden">Case studies</h2>
+
+    <ol class="cases__list">
+      {cases.map((c, i) => (
+        <li class="case">
+          <div class="case__head reveal">
+            <span class="case__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <p class="case__label">{c.label}</p>
+          </div>
+
+          <div class="case__grid">
+            <figure class="case__voice reveal">
+              <figcaption class="case__person">
+                <Image src={c.avatar} width={128} height={128} alt={c.name} class="case__avatar" loading="lazy" />
+                <span class="case__who">
+                  <span class="case__name">{c.name}</span>
+                  <span class="case__role">{c.role}</span>
+                  <span class="case__badge">{c.badge}</span>
+                </span>
+              </figcaption>
+              <blockquote class="case__quote"><p>“{c.quote}”</p></blockquote>
+            </figure>
+
+            <a class="case__video reveal" data-stagger="1" href={`https://www.youtube.com/watch?v=${c.video.id}`}
+              data-video={c.video.id} aria-label={`Play video: ${c.video.label}, client testimonial`}>
+              <span class="case__thumb" data-thumb>
+                <Picture src={c.video.thumb} formats={['avif', 'webp']} widths={[480, 720, 960, 1280]}
+                  sizes="(max-width: 1023.98px) calc(100vw - 32px), 540px" alt="" class="case__img" loading="lazy" />
+                <span class="case__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" /></svg></span>
+              </span>
+            </a>
+          </div>
+
+          <dl class="case__facts reveal">
+            <div class="case__fact"><dt>Challenge</dt><dd>{c.challenge}</dd></div>
+            <div class="case__fact"><dt>Solution</dt><dd>{c.solution}</dd></div>
+            <div class="case__fact case__fact--result"><dt>Result</dt><dd>{c.result}</dd></div>
+          </dl>
+        </li>
+      ))}
+    </ol>
+
+    <figure class="books panel panel--featured reveal">
+      <div class="panel__inner books__inner">
+        <p class="books__label">Bookkeeping result</p>
+        <blockquote class="books__quote"><p>“Arianne has been more than just bookkeeping support, she’s become a trusted member of our team.”</p></blockquote>
+        <figcaption class="books__by">
+          <span class="case__name">Greg</span>
+          <span class="case__role">President</span>
+          <span class="case__badge">Technology, information and media</span>
+        </figcaption>
+        <a class="text-link books__link" href="/roles/bookkeeping">See the Bookkeeping role<span aria-hidden="true">→</span></a>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .cases__list { margin: 0; padding: 0; list-style: none; }
+  .case { padding: var(--space-10) 0; border-top: 1px solid var(--white-10); }
+  .case:last-child { border-bottom: 1px solid var(--white-10); }
+
+  .case__head { display: flex; align-items: baseline; gap: var(--space-5); }
+  .case__num {
+    font: 600 2.5rem/1 var(--font-display);
+    letter-spacing: -0.03em;
+    color: var(--gold-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .case__label {
+    font: 500 13px/1.2 var(--font-display);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-nav);
+  }
+
+  .case__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-10);
+    margin-top: var(--space-8);
+    align-items: start;
+  }
+
+  /* ---------- The client: photo, name, role, badge, quote ---------- */
+  .case__voice { margin: 0; }
+  .case__person { display: flex; align-items: center; gap: var(--space-5); }
+  .case__avatar {
+    flex: none;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 1px solid var(--white-28);
+    object-fit: cover;
+  }
+  .case__who { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .case__name { font: 600 1.1875rem/1.3 var(--font-display); color: var(--text-primary); }
+  .case__role { font: 400 var(--fs-card)/1.4 var(--font-body); color: var(--text-muted); }
+  .case__badge {
+    margin-top: var(--space-2);
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--white-16);
+    background: var(--white-03);
+    font: 600 13px/1.4 var(--font-display);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .case__quote {
+    margin: var(--space-7) 0 0;
+    padding-left: var(--space-6);
+    border-left: 2px solid var(--white-28);
+  }
+  .case__quote p {
+    font: 500 clamp(1.125rem, 1.7vw, 1.375rem)/1.55 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+    text-wrap: pretty;
+  }
+
+  /* ---------- The video ---------- */
+  .case__video {
+    position: relative;
+    display: block;
+    border-radius: var(--radius-media);
+    border: 1px solid var(--white-12);
+    overflow: hidden;
+    box-shadow: 0 30px 70px -30px rgba(255,255,255,.14);
+    transition: transform var(--dur-base) var(--ease-out), border-color var(--dur-halo) var(--ease-out);
+  }
+  .case__video:hover { transform: translateY(-4px); border-color: var(--white-35); }
+  .case__thumb { position: relative; display: block; aspect-ratio: 16 / 9; }
+  .case__img { width: 100%; height: 100%; object-fit: cover; }
+  .case__play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    border-radius: 50%;
+    background: rgba(7,7,7,.6);
+    border: 1px solid var(--white-35);
+    box-shadow: var(--glow-1);
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .case__play svg { width: 26px; height: 26px; margin-left: 3px; fill: var(--text-primary); }
+  .case__video:hover .case__play { transform: scale(1.08); }
+
+  /* ---------- Challenge / Solution / Result ---------- */
+  .case__facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-8);
+    margin: var(--space-9) 0 0;
+  }
+  .case__fact { padding-top: var(--space-4); border-top: 1px solid var(--white-10); }
+  .case__fact dt {
+    font: 500 13px/1.2 var(--font-display);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .case__fact dd {
+    margin: var(--space-3) 0 0;
+    font: 400 var(--fs-card)/1.6 var(--font-body);
+    color: var(--text-body);
+  }
+  .case__fact--result { border-top-color: var(--white-28); }
+  .case__fact--result dt { color: var(--gold-text); }
+  .case__fact--result dd { color: var(--text-strong); font-weight: 500; }
+
+  /* ---------- Bookkeeping result: the section's one featured card ---------- */
+  .books { max-width: 860px; margin: var(--space-11) auto 0; }
+  .books__inner { padding: var(--space-9); text-align: center; }
+  .books__label {
+    font: 500 13px/1.2 var(--font-display);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .books__quote { margin: var(--space-5) 0 0; }
+  .books__quote p {
+    font: 500 clamp(1.25rem, 2.2vw, 1.625rem)/1.4 var(--font-display);
+    letter-spacing: -0.015em;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+  .books__by { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: var(--space-6); }
+  .books__link { margin-top: var(--space-4); }
+
+  @media (max-width: 1023.98px) {
+    .case__grid { grid-template-columns: 1fr; gap: var(--space-8); }
+    .case__facts { gap: var(--space-6); }
+  }
+  @media (max-width: 767.98px) {
+    .case { padding: var(--space-8) 0; }
+    .case__num { font-size: 1.875rem; }
+    .case__avatar { width: 64px; height: 64px; }
+    .case__quote { padding-left: var(--space-5); }
+    .case__facts { grid-template-columns: 1fr; gap: var(--space-5); margin-top: var(--space-8); }
+    .case__play { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+    .books__inner { padding: var(--space-7) var(--space-6); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .case__video:hover, .case__video:hover .case__play { transform: none; }
+  }
+</style>

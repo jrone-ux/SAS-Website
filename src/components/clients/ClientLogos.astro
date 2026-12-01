@@ -1,0 +1,83 @@
+---
+/**
+ * Clients §6 "Logo wall" (content/site-content.md), added back at SAS's request on 2026-12-01 with SAS's logo files
+ * (assets/images/clients-logos; Viscount North America was supplied twice and appears once).
+ * DESIGN.md §16: real client logos in monochrome white at 60% opacity. Each file was converted to a white
+ * silhouette (src/assets/clients/logos). A still grid with hairline dividers: no auto-scrolling carousel (§9).
+ * Logos are sized by area, not by height, so wide wordmarks and square marks carry similar visual weight.
+ * Hover (pointer devices) brings a logo to full white.
+ * Names: SAS's rule is no client business names in the site's text, so the logos carry empty alt text and the list
+ * is labelled as a whole; the names show only inside the logos themselves.
+ * TODO(confirm): permission from each client to show their logo.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import SectionHeading from '../SectionHeading.astro';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/clients/logos/*.png', { eager: true });
+const logos = Object.keys(files).sort().map((k) => files[k].default);
+
+// Height from the logo's aspect ratio so every logo covers a similar area (clamped for very wide or tall marks).
+const AREA = 56 * 56 * 1.6;
+const sizeOf = (m: ImageMetadata) => {
+  const ratio = m.width / m.height;
+  const h = Math.max(22, Math.min(60, Math.sqrt(AREA / ratio)));
+  return { h: Math.round(h), w: Math.round(Math.min(h * ratio, 132)) };
+};
+---
+
+<section class="logos section" aria-labelledby="logos-title">
+  <div class="container">
+    <SectionHeading id="logos-title" title="Businesses that trust SAS" />
+    <ul class="logos__grid" aria-label="Logos of businesses that trust SAS" data-reveal-group>
+      {logos.map((m, i) => {
+        const { w, h } = sizeOf(m);
+        return (
+          <li class="logos__cell reveal reveal--plain" data-stagger={i % 9}>
+            <Image src={m} alt="" width={w * 2} class="logos__img" style={`width:${w}px;height:auto;max-height:${h}px`} loading="lazy" />
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .logos__grid {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 1px;
+    margin-top: var(--space-9);
+    border: 1px solid var(--white-10);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    background: var(--white-10);
+  }
+  .logos__cell {
+    display: grid;
+    place-items: center;
+    min-height: 120px;
+    padding: var(--space-5) var(--space-3);
+    background: var(--bg);
+  }
+  .logos__img {
+    max-width: 100%;
+    object-fit: contain;
+    opacity: .6;
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .logos__cell:hover .logos__img { opacity: 1; }
+  }
+
+  @media (max-width: 1279.98px) {
+    .logos__cell { min-height: 108px; }
+  }
+  @media (max-width: 1023.98px) {
+    .logos__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 479.98px) {
+    .logos__cell { min-height: 92px; padding: var(--space-4) var(--space-2); }
+    .logos__img { transform: scale(.85); }
+  }
+</style>

@@ -1,0 +1,51 @@
+---
+/**
+ * Clients ( /clients ), content/site-content.md "Clients".
+ * Order: hero → case studies + bookkeeping result → client videos → logo wall → closing call to action.
+ * SAS's rule (2026-12-01): clients by first name only, no business names in the text. So the meta description no
+ * longer names the three businesses. The logo wall (§6) was added back at SAS's request with SAS's logo files, just
+ * before the closing call to action. No proof bar (SAS: only where needed).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import ClientCases from '../components/clients/ClientCases.astro';
+import Testimonials from '../components/Testimonials.astro';
+import ClientLogos from '../components/clients/ClientLogos.astro';
+import CtaBand from '../components/CtaBand.astro';
+
+const site = 'https://strategic-assistant.com';
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+    { '@type': 'ListItem', position: 2, name: 'Clients', item: `${site}/clients` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Client Results: Virtual Assistant Case Studies | SAS"
+  description="See how growing businesses use SAS Virtual Assistants to clear bottlenecks, win back time and add revenue: real case studies and client videos."
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(breadcrumbs)} />
+
+  <PageHero
+    overline="Proven impact"
+    title="Real businesses. Real results."
+    shimmer="Real results."
+    lead="See how growing businesses use SAS Virtual Assistants to clear bottlenecks, win back time and add revenue."
+  >
+    <a class="btn-primary" href="/contact">Book a call<span class="sheen" aria-hidden="true"></span></a>
+  </PageHero>
+
+  <ClientCases />
+  <Testimonials overline="Client videos" title="What our clients say." allLink={false} />
+  <ClientLogos />
+
+  <CtaBand
+    headline="Want results like these?"
+    shimmer="results like these?"
+    copy="Tell us where your team is stretched. We’ll show you which role would make the biggest difference."
+  />
+</BaseLayout>
