@@ -1,0 +1,83 @@
+---
+/**
+ * Why SAS §5 "What makes SAS different" (content/site-content.md). No cards: the heading stays pinned on the left
+ * (sticky on desktop) while the five numbered points scroll past on the right, each a divider row with a large Sora
+ * numeral in --gold-text, a title and one line. Stacked below 1024px.
+ */
+import SectionHeading from '../SectionHeading.astro';
+
+const points = [
+  { title: 'Built from both sides', text: 'SAS was founded by a former Virtual Assistant and the business owner who scaled with her. We know what each side needs to succeed.' },
+  { title: 'The two-person model', text: 'Every client gets a Virtual Assistant and a dedicated Account Manager, so execution and accountability come together.' },
+  { title: 'Structured onboarding', text: 'Your Virtual Assistant is trained inside your existing systems and workflows, not handed loose tasks.' },
+  { title: 'KPI-aligned roles', text: 'Every role is tied to measurable outcomes from day one.' },
+  { title: 'Ongoing performance monitoring', text: 'Structured reporting and regular KPI reviews keep the work on track month after month.' },
+];
+---
+
+<section class="edge section" aria-labelledby="edge-title">
+  <div class="container edge__grid">
+    <div class="edge__head">
+      <SectionHeading id="edge-title" align="left" overline="The SAS edge" title="Five things a freelance marketplace won’t give you." />
+    </div>
+    <ol class="edge__list">
+      {points.map((p, i) => (
+        <li class="edge__item reveal">
+          <span class="edge__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div>
+            <h3 class="edge__title">{p.title}</h3>
+            <p class="edge__text">{p.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .edge__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-12);
+    align-items: start;
+  }
+  .edge__head { position: sticky; top: 140px; }
+  .edge__head :global(.heading__title) { max-width: 14ch; }
+
+  .edge__list { margin: 0; padding: 0; list-style: none; }
+  .edge__item {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: var(--space-6);
+    padding: var(--space-8) 0;
+    border-top: 1px solid var(--white-10);
+  }
+  .edge__item:last-child { border-bottom: 1px solid var(--white-10); }
+  .edge__num {
+    font: 600 2.5rem/1 var(--font-display);
+    letter-spacing: -0.03em;
+    color: var(--gold-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .edge__title {
+    font: 600 var(--fs-h3)/1.3 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+  .edge__text {
+    max-width: 52ch;
+    margin-top: var(--space-2);
+    font: 400 var(--fs-body)/1.65 var(--font-body);
+    color: var(--text-body);
+  }
+
+  @media (max-width: 1023.98px) {
+    .edge__grid { grid-template-columns: 1fr; gap: var(--space-8); }
+    .edge__head { position: static; }
+    .edge__head :global(.heading__title) { max-width: 20ch; }
+  }
+  @media (max-width: 767.98px) {
+    .edge__item { grid-template-columns: 48px minmax(0, 1fr); gap: var(--space-4); padding: var(--space-6) 0; }
+    .edge__num { font-size: 1.75rem; }
+  }
+</style>

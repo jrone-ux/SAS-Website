@@ -1,0 +1,139 @@
+---
+/**
+ * Why SAS §6 "US-owned, Philippine talent" + §7 "Security and control" (content/site-content.md), merged.
+ * Top: a wide photo of the SAS team with Ryan (2026-11-20 shoot, _MG_4092) that settles from a slight zoom as it
+ * scrolls in (scroll-driven, image only; static without support or with reduced motion).
+ * Below: left, "US-owned. Built on Filipino talent." with the link to /why-filipino-virtual-assistants; right, the
+ * five security and control points as divider rows with gold outline icons.
+ * TODO(confirm): names and consent for the team members in the group photo (2026-11-20 shoot, _MG_4092).
+ */
+import { Picture } from 'astro:assets';
+import { icons } from '../../data/icons';
+import type { IconName } from '../../data/roles';
+import team from '../../assets/why/sas-team.jpg';
+
+const security: { text: string; icon: IconName }[] = [
+  { text: 'Confidentiality agreements on every placement', icon: 'file' },
+  { text: 'Structured access controls', icon: 'shield' },
+  { text: 'Time tracking with Top Tracker', icon: 'clock' },
+  { text: 'Structured reporting', icon: 'chart' },
+  { text: 'Optimization consulting to improve your workflows', icon: 'trending' },
+];
+---
+
+<section class="trust section" aria-labelledby="trust-title">
+  <div class="container">
+    <figure class="trust__photo reveal reveal--plain">
+      <Picture
+        src={team}
+        formats={['avif', 'webp']}
+        widths={[640, 960, 1280, 1600, 2200]}
+        sizes="(max-width: 1279.98px) calc(100vw - 48px), 1160px"
+        alt="The SAS team with Ryan Angott in the office, all in black SAS polos"
+        class="trust__img scroll-linked"
+        loading="lazy"
+      />
+    </figure>
+
+    <div class="trust__grid">
+      <div class="trust__owned reveal">
+        <h2 id="trust-title" class="trust__title">US-owned. Built on <span class="gold-text">Filipino talent.</span></h2>
+        <p class="trust__copy">SAS is US-owned and led by Ryan Angott. We recruit from the Philippines’ main talent hubs and hire the top 1% of applicants for each role.</p>
+        <a class="text-link trust__link" href="/why-filipino-virtual-assistants">Why Filipino Virtual Assistants<span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="trust__secure reveal" data-stagger="1">
+        <h3 class="trust__subtitle">Your data and your time, protected.</h3>
+        <ul class="trust__list">
+          {security.map((s) => (
+            <li class="trust__item">
+              <svg class="trust__icon" viewBox="0 0 24 24" aria-hidden="true" set:html={icons[s.icon]} />
+              <span>{s.text}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .trust__photo {
+    margin: 0;
+    aspect-ratio: 21 / 9;
+    border-radius: var(--radius-media);
+    border: 1px solid var(--white-10);
+    /* clip, not hidden: a hidden overflow would make this a scroll container and stall the view() timeline. */
+    overflow: clip;
+    box-shadow: 0 30px 80px -30px rgba(255,255,255,.12);
+  }
+  .trust__img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .trust__img {
+        animation: trust-settle linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 50%;
+      }
+      @keyframes trust-settle { from { transform: scale(1.1); } to { transform: scale(1); } }
+    }
+  }
+
+  .trust__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-12);
+    margin-top: var(--space-10);
+    align-items: start;
+  }
+  .trust__title {
+    max-width: 16ch;
+    font: 600 var(--fs-h2)/1.1 var(--font-display);
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+  .trust__copy {
+    max-width: 48ch;
+    margin-top: var(--space-5);
+    font: 400 var(--fs-lead)/1.6 var(--font-body);
+    color: var(--text-body);
+  }
+  .trust__link { margin-top: var(--space-5); }
+
+  .trust__subtitle {
+    font: 600 var(--fs-h3)/1.3 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+  .trust__list { margin-top: var(--space-5); }
+  .trust__item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-4) 0;
+    border-top: 1px solid var(--white-10);
+    font: 500 var(--fs-body)/1.5 var(--font-body);
+    color: var(--text-strong);
+  }
+  .trust__item:last-child { border-bottom: 1px solid var(--white-10); }
+  .trust__icon {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    fill: none;
+    stroke: var(--gold-text);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (max-width: 1023.98px) {
+    .trust__grid { grid-template-columns: 1fr; gap: var(--space-9); margin-top: var(--space-9); }
+  }
+  @media (max-width: 767.98px) {
+    .trust__photo { aspect-ratio: 4 / 3; }
+    .trust__grid { margin-top: var(--space-8); }
+  }
+</style>

@@ -1,0 +1,155 @@
+---
+/**
+ * Why SAS §3 "Side-by-side comparison" (content/site-content.md): SAS, a US hire and a freelancer, as one real
+ * <table>. The SAS column is this section's one featured element (DESIGN.md §2.4, §5.3): a gold edge down the column,
+ * a gold check beside each SAS answer and the brighter "featured" surface. The other columns stay plain.
+ * Phones (< 768px): each row becomes a small block (the row's name, then the three answers with their column
+ * name), so nothing scrolls sideways.
+ * TODO(confirm): the source of the US loaded-cost range (same open item as the home page cost comparison).
+ * TODO(confirm): the "Under 5% a year" turnover figure.
+ */
+import SectionHeading from '../SectionHeading.astro';
+import { icons } from '../../data/icons';
+
+const cols = ['SAS', 'US hire', 'Freelancer'];
+const rows: [string, string, string, string][] = [
+  ['Cost per year', '$28,920, all-in', '$66,000–$90,000 loaded, by role', 'Varies'],
+  ['Recruiting', 'Done for you: 250+ applicants per role', 'Your time, plus recruiting costs', 'You search and screen'],
+  ['Training', '40 hours in your systems', 'Your time', 'None'],
+  ['Day-to-day oversight', 'A dedicated Account Manager', 'You', 'You'],
+  ['Turnover', 'Under 5% a year', 'High churn, and knowledge leaves with people', 'Unpredictable availability'],
+  ['If it isn’t a fit', 'Replacement guarantee at no added cost', 'Start hiring again', 'Start searching again'],
+];
+---
+
+<section class="cmp section" aria-labelledby="cmp-title">
+  <div class="container">
+    <SectionHeading id="cmp-title" overline="Compare your options" title="SAS, a US hire and a freelancer, side by side." />
+
+    <div class="cmp__wrap reveal">
+      <table class="cmp__table">
+        <caption class="visually-hidden">SAS compared with a US hire and a freelancer</caption>
+        <thead>
+          <tr>
+            <td class="cmp__corner"></td>
+            {cols.map((c, i) => <th scope="col" class:list={['cmp__head', { 'cmp__sas': i === 0 }]}>{c}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([label, ...cells], r) => (
+            <tr class:list={{ 'cmp__last': r === rows.length - 1 }}>
+              <th scope="row" class="cmp__label">{label}</th>
+              {cells.map((c, i) => (
+                <td class:list={['cmp__cell', { 'cmp__sas': i === 0 }]} data-col={cols[i]}>
+                  {i === 0 && <svg class="cmp__check" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.check} />}
+                  <span>{c}</span>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cmp__wrap { margin-top: var(--space-10); }
+  .cmp__table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+  }
+  .cmp__corner { width: 22%; }
+
+  .cmp__head {
+    padding: var(--space-6) var(--space-6) var(--space-5);
+    text-align: left;
+    font: 500 13px/1.2 var(--font-display);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .cmp__label {
+    padding: var(--space-5) var(--space-6) var(--space-5) 0;
+    text-align: left;
+    vertical-align: top;
+    font: 600 var(--fs-body)/1.5 var(--font-display);
+    color: var(--text-primary);
+    border-top: 1px solid var(--white-10);
+  }
+  .cmp__cell {
+    padding: var(--space-5) var(--space-6);
+    vertical-align: top;
+    font: 400 var(--fs-card)/1.55 var(--font-body);
+    color: var(--text-body);
+    border-top: 1px solid var(--white-10);
+  }
+
+  /* ---------- The SAS column: the featured column ---------- */
+  .cmp__sas {
+    background: linear-gradient(180deg, var(--surface-3), var(--surface-1));
+    box-shadow: inset 1px 0 0 var(--gold-500), inset -1px 0 0 var(--gold-500);
+  }
+  .cmp__head.cmp__sas {
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    box-shadow: inset 1px 0 0 var(--gold-500), inset -1px 0 0 var(--gold-500), inset 0 1px 0 var(--gold-highlight);
+    background: radial-gradient(circle at 30% 0%, rgba(255,255,255,.08), transparent 70%), var(--surface-3);
+    font-size: 15px;
+    color: var(--gold-text);
+  }
+  .cmp__cell.cmp__sas {
+    display: table-cell;
+    border-top-color: var(--white-12);
+    font-weight: 500;
+    color: var(--text-strong);
+  }
+  .cmp__last .cmp__sas {
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+    box-shadow: inset 1px 0 0 var(--gold-500), inset -1px 0 0 var(--gold-500), inset 0 -1px 0 var(--gold-deep);
+    padding-bottom: var(--space-7);
+  }
+  .cmp__cell.cmp__sas > span { display: block; padding-left: 30px; }
+  .cmp__check {
+    float: left;
+    width: 20px;
+    height: 20px;
+    margin: 1px 0 0;
+    fill: none;
+    stroke: var(--gold-text);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ---------- Phones: one block per row ---------- */
+  @media (max-width: 767.98px) {
+    .cmp__wrap { margin-top: var(--space-8); }
+    .cmp__table, .cmp__table tbody, .cmp__table tr, .cmp__table th, .cmp__table td { display: block; width: auto; }
+    .cmp__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .cmp__table tr { padding: var(--space-5) 0; border-top: 1px solid var(--white-10); }
+    .cmp__label { padding: 0 0 var(--space-3); border: 0; }
+    /* Each answer: its column name on one line, the answer below. (td.… beats the display:block reset above.) */
+    .cmp__table td.cmp__cell, .cmp__table .cmp__last td.cmp__sas {
+      display: block;
+      padding: var(--space-2) 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+    }
+    .cmp__cell::before {
+      content: attr(data-col);
+      display: block;
+      margin-bottom: 2px;
+      font: 500 13px/1.6 var(--font-display);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .cmp__cell.cmp__sas::before { color: var(--gold-text); }
+    .cmp__check { display: none; }
+    .cmp__cell.cmp__sas > span { padding-left: 0; }
+  }
+</style>

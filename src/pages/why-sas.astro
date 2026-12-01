@@ -1,0 +1,64 @@
+---
+/**
+ * Why SAS ( /why-sas ), content/site-content.md "Why SAS".
+ * Order: hero with Ryan's photo → SAS vs a US hire vs a freelancer → what makes SAS different → US-owned + security
+ * (with the team photo) → closing call to action.
+ * Left out on purpose (2026-11-30, at SAS's request): the proof bar (kept for pages that need it), and "The hidden
+ * cost of hiring locally" (the comparison table covers cost, recruiting, turnover and oversight; its recruiting
+ * figure was also still unconfirmed).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import RolePortrait from '../components/role/RolePortrait.astro';
+import WhyCompare from '../components/why/WhyCompare.astro';
+import WhyEdge from '../components/why/WhyEdge.astro';
+import WhyTrust from '../components/why/WhyTrust.astro';
+import CtaBand from '../components/CtaBand.astro';
+import ryan from '../assets/why/ryan-angott-hero.jpg';
+
+const site = 'https://strategic-assistant.com';
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+    { '@type': 'ListItem', position: 2, name: 'Why SAS', item: `${site}/why-sas` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Why SAS: Managed Virtual Assistants vs Local Hiring"
+  description="Compare SAS with a US hire or a freelancer: a vetted Filipino Virtual Assistant, a dedicated Account Manager, KPI-aligned roles and structured onboarding."
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(breadcrumbs)} />
+
+  <PageHero
+    overline="Why SAS"
+    title="Why businesses choose SAS over local hiring and freelancers"
+    shimmer="choose SAS"
+    lead="Local hiring is expensive and slow. Freelancers come with no structure and no oversight. SAS gives you a vetted, trained Virtual Assistant and an Account Manager who keeps the work accountable."
+  >
+    <a class="btn-primary" href="/contact">Book a call<span class="sheen" aria-hidden="true"></span></a>
+    <a class="btn-ghost" href="/how-it-works">See how it works<span aria-hidden="true">→</span><span class="sheen" aria-hidden="true"></span></a>
+    {/* TODO(confirm): Ryan's consent for this photo (2026-11-20 shoot, _MG_4056). */}
+    <RolePortrait
+      slot="media"
+      overline="US-owned and led by"
+      title="Ryan Angott, President"
+      photo={ryan}
+      alt="Ryan Angott, President of Strategic Assistant Staffing"
+      position="50% 0%"
+    />
+  </PageHero>
+
+  <WhyCompare />
+  <WhyEdge />
+  <WhyTrust />
+
+  <CtaBand
+    headline="See if SAS fits your business."
+    shimmer="fits your business."
+    copy="In one call, we’ll compare what you spend on the work today with what SAS would cost, role by role."
+  />
+</BaseLayout>
